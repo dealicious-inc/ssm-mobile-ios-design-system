@@ -10,127 +10,103 @@ import UIKit
 extension DealiControl {
     // MARK: Large
     public static func btnFilledTonalLarge01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.large,
-                                        color: ButtonFilledTonalColor.primary01)
+        return ClickableUnitButtonComponent(size: .large, style: .filledTonal, color: ButtonFilledTonalColor.primary01.attribute)
     }
     
     public static func btnFilledTonalLarge02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.large,
-                                        color: ButtonFilledTonalColor.primary02)
+        return ClickableUnitButtonComponent(size: .large, style: .filledTonal, color: ButtonFilledTonalColor.primary02.attribute)
     }
     
     public static func btnFilledTonalLarge03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.large,
-                                        color: ButtonFilledTonalColor.secondary01)
+        return ClickableUnitButtonComponent(size: .large, style: .filledTonal, color: ButtonFilledTonalColor.secondary01.attribute)
     }
     
     public static func btnFilledTonalLarge04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.large,
-                                        color: ButtonFilledTonalColor.secondary02)
+        return ClickableUnitButtonComponent(size: .large, style: .filledTonal, color: ButtonFilledTonalColor.secondary02.attribute)
     }
     
     public static func btnFilledTonalLarge05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.large,
-                                        color: ButtonFilledTonalColor.secondary03)
+        return ClickableUnitButtonComponent(size: .large, style: .filledTonal, color: ButtonFilledTonalColor.secondary03.attribute)
     }
     
     public static func btnFilledTonalLarge06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.large,
-                                        color: ButtonFilledTonalColor.secondary04)
+        return ClickableUnitButtonComponent(size: .large, style: .filledTonal, color: ButtonFilledTonalColor.secondary04.attribute)
     }
     
     // MARK: - Medium
     public static func btnFilledTonalMedium01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.medium,
-                                        color: ButtonFilledTonalColor.primary01)
+        return ClickableUnitButtonComponent(size: .medium, style: .filledTonal, color: ButtonFilledTonalColor.primary01.attribute)
     }
     
     public static func btnFilledTonalMedium02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.medium,
-                                        color: ButtonFilledTonalColor.primary02)
+        return ClickableUnitButtonComponent(size: .medium, style: .filledTonal, color: ButtonFilledTonalColor.primary02.attribute)
     }
     
     public static func btnFilledTonalMedium03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.medium,
-                                        color: ButtonFilledTonalColor.secondary01)
+        return ClickableUnitButtonComponent(size: .medium, style: .filledTonal, color: ButtonFilledTonalColor.secondary01.attribute)
     }
     
     public static func btnFilledTonalMedium04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.medium,
-                                        color: ButtonFilledTonalColor.secondary02)
+        return ClickableUnitButtonComponent(size: .medium, style: .filledTonal, color: ButtonFilledTonalColor.secondary02.attribute)
     }
    
     public static func btnFilledTonalMedium05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.medium,
-                                        color: ButtonFilledTonalColor.secondary03)
+        return ClickableUnitButtonComponent(size: .medium, style: .filledTonal, color: ButtonFilledTonalColor.secondary03.attribute)
     }
     
     public static func btnFilledTonalMedium06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.medium,
-                                        color: ButtonFilledTonalColor.secondary04)
+        return ClickableUnitButtonComponent(size: .medium, style: .filledTonal, color: ButtonFilledTonalColor.secondary04.attribute)
     }
     
     // MARK: Small
     // MARK: - Semi Medium
     public static func btnFilledTonalSemiMedium01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.semiMedium,
-                                        color: ButtonFilledTonalColor.primary01)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .filledTonal, color: ButtonFilledTonalColor.primary01.attribute)
     }
     
     public static func btnFilledTonalSemiMedium02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.semiMedium,
-                                        color: ButtonFilledTonalColor.primary02)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .filledTonal, color: ButtonFilledTonalColor.primary02.attribute)
     }
     
     public static func btnFilledTonalSemiMedium03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.semiMedium,
-                                        color: ButtonFilledTonalColor.secondary01)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .filledTonal, color: ButtonFilledTonalColor.secondary01.attribute)
     }
     
     public static func btnFilledTonalSemiMedium04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.semiMedium,
-                                        color: ButtonFilledTonalColor.secondary02)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .filledTonal, color: ButtonFilledTonalColor.secondary02.attribute)
     }
    
     public static func btnFilledTonalSemiMedium05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.semiMedium,
-                                        color: ButtonFilledTonalColor.secondary03)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .filledTonal, color: ButtonFilledTonalColor.secondary03.attribute)
     }
     
     public static func btnFilledTonalSemiMedium06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.semiMedium,
-                                        color: ButtonFilledTonalColor.secondary04)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .filledTonal, color: ButtonFilledTonalColor.secondary04.attribute)
     }
     
     // MARK: - Small
     public static func btnFilledTonalSmall01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.small,
-                                        color: ButtonFilledTonalColor.primary01)
+        return ClickableUnitButtonComponent(size: .small, style: .filledTonal, color: ButtonFilledTonalColor.primary01.attribute)
     }
     
     public static func btnFilledTonalSmall02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.small,
-                                        color: ButtonFilledTonalColor.primary02)
+        return ClickableUnitButtonComponent(size: .small, style: .filledTonal, color: ButtonFilledTonalColor.primary02.attribute)
     }
     
     public static func btnFilledTonalSmall03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.small,
-                                        color: ButtonFilledTonalColor.secondary01)
+        return ClickableUnitButtonComponent(size: .small, style: .filledTonal, color: ButtonFilledTonalColor.secondary01.attribute)
     }
     
     public static func btnFilledTonalSmall04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.small,
-                                        color: ButtonFilledTonalColor.secondary02)
+        return ClickableUnitButtonComponent(size: .small, style: .filledTonal, color: ButtonFilledTonalColor.secondary02.attribute)
     }
     
     public static func btnFilledTonalSmall05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.small,
-                                        color: ButtonFilledTonalColor.secondary03)
+        return ClickableUnitButtonComponent(size: .small, style: .filledTonal, color: ButtonFilledTonalColor.secondary03.attribute)
     }
     
     public static func btnFilledTonalSmall06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonFilledTonalConfig.small,
-                                        color: ButtonFilledTonalColor.secondary04)
+        return ClickableUnitButtonComponent(size: .small, style: .filledTonal, color: ButtonFilledTonalColor.secondary04.attribute)
     }
     
 }

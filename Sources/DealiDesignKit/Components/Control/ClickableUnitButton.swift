@@ -8,9 +8,9 @@
 import UIKit
 
 final public class ClickableUnitButtonComponent: ClickableUnitButton {
-    public init(config: ClickableUnitButtonConfig, color: ClickableUnitButtonColorConfig, functionName: String = #function) {
-        super.init(config: config, color: color.attribute)
-
+    /// 사이즈·스타일·색을 밖에서 넣어 만든다. 폰트·여백·모서리는 사이즈와 스타일이 정한 값으로 시작한다
+    public override init(size: ClickableUnitButton.Size, style: ClickableUnitButton.Style, color: ClickableUnitButtonColor) {
+        super.init(size: size, style: style, color: color)
     }
     
     required init?(coder: NSCoder) {
@@ -137,14 +137,96 @@ public class ClickableUnitButton: SystemButton {
         }
         set {
             super.isEnabled = newValue
+            self.updateColor(color: self.stateColor)
             if newValue == true {
-                self.updateColor(color: self.preset.color?.normal)
                 self.dealiTitleLabel.font = self.preset.font?.normal
             } else {
-                self.updateColor(color: self.preset.color?.disabled)
                 self.dealiTitleLabel.font = self.preset.font?.disabled
             }
         }
+    }
+    
+    /// 선택 색을 넣은 버튼만 색이 바뀐다
+    public override var isSelected: Bool {
+        get {
+            return super.isSelected
+        }
+        set {
+            super.isSelected = newValue
+            guard self.preset.color?.selected != nil else { return }
+            self.updateColor(color: self.stateColor)
+        }
+    }
+    
+    /// 상태별 색. 생성할 때 넣은 값을 나중에 바꿀 수 있다
+    public var color: ClickableUnitButtonColor {
+        get {
+            let fallback = ClickableUnitButtonColorSet(background: .clear, text: .g100)
+            return self.preset.color ?? ClickableUnitButtonColor(normal: fallback, disabled: fallback)
+        }
+        set {
+            self.preset.color = newValue
+            self.gradientBackgroundLayer?.removeFromSuperlayer()
+            self.gradientBackgroundLayer = nil
+            self.setBackgroundGradient(color: newValue.normal)
+            self.updateColor(color: self.stateColor)
+            self.setNeedsLayout()
+        }
+    }
+    
+    /// 타이틀 폰트. 기본값은 사이즈와 스타일이 정한다
+    public var titleFont: UIFont {
+        get {
+            return self.preset.font?.normal ?? .b3sb13
+        }
+        set {
+            self.preset.font = ClickableUnitButtonFont.set(font: newValue)
+            // title로 넣은 문구만 새 폰트로 다시 만든다. attributedTitle로 넣은 문구는 호출한 쪽 속성을 유지한다
+            if let title = self.title {
+                self.title = title
+            }
+        }
+    }
+    
+    /// 상하 여백. 기본값은 사이즈가 정한다
+    public var heightPadding: CGFloat {
+        get {
+            return self.preset.heightPadding ?? 0.0
+        }
+        set {
+            self.preset.heightPadding = newValue
+            self.contentContainerView.snp.updateConstraints {
+                $0.top.bottom.equalToSuperview().inset(newValue)
+            }
+        }
+    }
+    
+    /// 좌우 여백과 이미지·타이틀 간격. 기본값은 사이즈와 스타일이 정한다
+    public var widthPadding: ClickableUnitButtonWidthPadding {
+        get {
+            return self.preset.widthPadding ?? ClickableUnitButtonWidthPadding(normal: 0.0, withImage: 0.0, internalSpacing: 4.0)
+        }
+        set {
+            self.preset.widthPadding = newValue
+            self.contentStackView.spacing = newValue.internalSpacing
+            self.updateContentConstraints()
+        }
+    }
+    
+    /// 모서리 반경. nil이면 사이즈와 스타일이 정한 값을 쓴다
+    public var cornerRadius: CGFloat? {
+        didSet {
+            self.applyCornerRadius()
+        }
+    }
+    
+    /// 지금 상태(비활성 > 선택 > 기본)에 맞는 색
+    private var stateColor: ClickableUnitButtonColorSet? {
+        guard self.isEnabled == true else { return self.preset.color?.disabled }
+        if self.isSelected == true, let selected = self.preset.color?.selected {
+            return selected
+        }
+        return self.preset.color?.normal
     }
     /// layoutSubviews 함수가 호출될 경우 중복 호출을 막기위해 값이 변할 경우에만 새로 그릴수 있도록 하기위해 사용하는 플레그값
     private var contentSize: CGSize = .zero
@@ -161,25 +243,39 @@ public class ClickableUnitButton: SystemButton {
         
         guard (self.contentSize == .zero || self.contentSize != self.bounds.size) else { return }
         self.contentSize = self.bounds.size
-        if self.preset.cornerRadius == .normal {
-            self.setCornerRadius(self.preset.cornerRadius.radius(with: self.preset.buttonType), borderWidth: 1.0, borderColor: self.currentColor?.border)
+        self.applyCornerRadius()
+    }
+    
+    private func applyCornerRadius() {
+        let radius: CGFloat
+        if let cornerRadius = self.cornerRadius {
+            radius = cornerRadius
+        } else if self.preset.cornerRadius == .normal {
+            radius = self.preset.cornerRadius.radius(with: self.preset.buttonType)
         } else {
-            self.setCornerRadius((self.bounds.height / 2.0), borderWidth: 1.0, borderColor: self.currentColor?.border)
+            radius = self.bounds.height / 2.0
         }
+        self.setCornerRadius(radius, borderWidth: 1.0, borderColor: self.currentColor?.border)
     }
 
-    public init(config: ClickableUnitButtonConfig, color: ClickableUnitButtonColor) {
+    /// 사이즈·스타일·색을 밖에서 넣어 만든다. 폰트·여백·모서리는 사이즈와 스타일이 정한 값으로 시작한다
+    public init(size: ClickableUnitButton.Size, style: ClickableUnitButton.Style, color: ClickableUnitButtonColor) {
         var preset = ClickableUnitButton.ButtonPreset()
-        preset.buttonType = config.buttonType
-        preset.heightPadding = config.buttonType.heightPadding
-        preset.widthPadding = config.buttonPadding.widthPadding(with: config.buttonType)
-        preset.font = config.font
+        preset.buttonType = size
+        preset.heightPadding = size.heightPadding
+        preset.widthPadding = style.buttonPadding.widthPadding(with: size)
+        preset.font = ClickableUnitButtonFont.set(font: style.font(with: size))
         preset.color = color
-        preset.cornerRadius = config.cornerRadius
+        preset.cornerRadius = style.corner
         self.preset = preset
         
         super.init(frame: .zero)
         
+        self.setUpContent()
+    }
+    
+    private func setUpContent() {
+        let preset = self.preset
         
         self.addSubview(self.contentContainerView)
         self.contentContainerView.then {
@@ -270,6 +366,7 @@ public class ClickableUnitButton: SystemButton {
     private func updateColor(color: ClickableUnitButtonColorSet?) {
         guard let color else { return }
         
+        let hadBorder = (self.currentColor?.border != nil)
         self.currentColor = color
         
         self.backgroundColor = color.background
@@ -278,6 +375,9 @@ public class ClickableUnitButton: SystemButton {
         if let borderColor = color.border {
             self.layer.borderColor = borderColor.cgColor
             self.layer.borderWidth = 1.0
+        } else if hadBorder == true {
+            // 테두리 있는 색에서 없는 색으로 바뀌면 직전에 그린 테두리를 지운다
+            self.layer.borderWidth = 0.0
         }
         if color.gradient != nil {
             self.gradientBackgroundLayer?.isHidden = false
@@ -435,25 +535,46 @@ public protocol ClickableUnitButtonColorConfig {
 }
 
 public struct ClickableUnitButtonColorSet {
-    var gradient: GradientConfigurable?
-    var background: UIColor
-    var text: UIColor
-    var border: UIColor?
+    public var gradient: GradientConfigurable?
+    public var background: UIColor
+    public var text: UIColor
+    public var border: UIColor?
+    
+    public init(gradient: GradientConfigurable? = nil, background: UIColor, text: UIColor, border: UIColor? = nil) {
+        self.gradient = gradient
+        self.background = background
+        self.text = text
+        self.border = border
+    }
 }
 
 public struct ClickableUnitButtonColor {
-    var normal: ClickableUnitButtonColorSet
-    var disabled: ClickableUnitButtonColorSet
+    public var normal: ClickableUnitButtonColorSet
+    public var disabled: ClickableUnitButtonColorSet
+    /// 선택 상태 색. nil이면 isSelected여도 normal 색을 쓴다
+    public var selected: ClickableUnitButtonColorSet?
+    
+    public init(normal: ClickableUnitButtonColorSet, disabled: ClickableUnitButtonColorSet, selected: ClickableUnitButtonColorSet? = nil) {
+        self.normal = normal
+        self.disabled = disabled
+        self.selected = selected
+    }
 }
 
 // MARK: - Padding
 public struct ClickableUnitButtonWidthPadding {
     /// 이미지가 없는 경우 Padding
-    var normal: CGFloat
+    public var normal: CGFloat
     /// 이미지가 있는 경우 Padding
-    var withImage: CGFloat
+    public var withImage: CGFloat
     /// 이미지와 타이틀 사이 spacing
-    var internalSpacing: CGFloat
+    public var internalSpacing: CGFloat
+    
+    public init(normal: CGFloat, withImage: CGFloat, internalSpacing: CGFloat = 4.0) {
+        self.normal = normal
+        self.withImage = withImage
+        self.internalSpacing = internalSpacing
+    }
 }
 
 public protocol ClickableUnitButtonConfig {

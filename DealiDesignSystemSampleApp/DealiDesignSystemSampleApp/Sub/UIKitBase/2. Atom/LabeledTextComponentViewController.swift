@@ -126,23 +126,22 @@ final class LabeledTextComponentViewController: UIViewController {
             var c01Model = model
             var c02Model = model
             
-            let tag01 = DealiTag()
+            let tagType: DealiTag.EType
+            if index % 3 == 0 {
+                tagType = .tagFilledSmall01
+            } else if index % 3 == 1 {
+                tagType = .tagOutlineSmall02
+            } else {
+                tagType = .tagOutlineSmall04
+            }
+            
+            let tag01 = DealiTag(type: tagType)
             tag01.text = "태그\(index)"
             c01Model.labeledCustomView = tag01
             
-            let tag02 = DealiTag()
+            let tag02 = DealiTag(type: tagType)
             tag02.text = "태그\(index)"
             c02Model.labeledCustomView = tag02
-            if index % 3 == 0 {
-                tag01.type = .tagFilledSmall01
-                tag02.type = .tagFilledSmall01
-            } else if index % 3 == 1 {
-                tag01.type = .tagOutlineSmall02
-                tag02.type = .tagOutlineSmall02
-            } else {
-                tag01.type = .tagOutlineSmall04
-                tag02.type = .tagOutlineSmall04
-            }
             
             customLabeledText01ModelArray.append(c01Model)
             customLabeledText02ModelArray.append(c02Model)

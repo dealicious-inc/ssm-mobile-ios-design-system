@@ -13,19 +13,19 @@ public final class DealiTag: UIView {
 
     public override var intrinsicContentSize: CGSize {
         self.titleLabel.sizeToFit()
-        let size = self.type.size
+        let height = self.size.layoutMetrics.height
         if self.showsIconArea {
-            return CGSize(width: size.height, height: size.height)
+            return CGSize(width: height, height: height)
         }
 
-        var width = self.titleLabel.frame.width + size.padding * 2
+        var width = self.titleLabel.frame.width + self.resolvedWidthPadding * 2
         if self.showsLeftIconArea {
-            width += self.type.layoutSizeCategory.iconDimension
+            width += self.size.iconDimension
         }
         if self.showsRightIconArea {
-            width += self.type.layoutSizeCategory.iconDimension
+            width += self.size.iconDimension
         }
-        return CGSize(width: width, height: size.height)
+        return CGSize(width: width, height: height)
     }
 
     public var text: String? {
@@ -56,10 +56,62 @@ public final class DealiTag: UIView {
         }
     }
 
-    public var type: EType = .tagFilledLarge01 {
-        didSet {
-            self.applyTypeStyle()
+    /// 지정하면 사이즈와 색을 이 타입의 값으로 맞춘다
+    @available(*, deprecated, message: "생성할 때 DealiTag(type:) 또는 DealiTag(size:color:)로 넣고, 생성 뒤에는 color·size로 바꿉니다.")
+    public var type: EType {
+        get {
+            return self.currentType
         }
+        set {
+            self.applyType(newValue)
+        }
+    }
+
+    /// 마지막으로 넣은 타입. color·size를 따로 바꿔도 이 값은 그대로다
+    private var currentType: EType = .tagFilledLarge01
+
+    /// 크기. 높이와 아이콘 크기, 그리고 폰트·좌우 여백·모서리의 기본값을 정한다
+    public var size: ESize = .large {
+        didSet {
+            guard self.isConfiguring == false else { return }
+            self.applyStyle()
+        }
+    }
+
+    /// 색. 생성할 때 넣은 값을 나중에 바꿀 수 있다
+    public var color: DealiTagColor = EType.tagFilledLarge01.color {
+        didSet {
+            guard self.isConfiguring == false else { return }
+            self.applyStyle()
+        }
+    }
+
+    /// 타이틀 폰트. nil이면 사이즈가 정한 값을 쓴다
+    public var titleFont: UIFont? {
+        didSet {
+            self.applyStyle()
+        }
+    }
+
+    /// 좌우 여백. nil이면 사이즈가 정한 값을 쓴다
+    public var widthPadding: CGFloat? {
+        didSet {
+            self.applyStyle()
+        }
+    }
+
+    /// 모서리 반경. nil이면 사이즈가 정한 값을 쓴다
+    public var cornerRadius: CGFloat? {
+        didSet {
+            self.applyStyle()
+        }
+    }
+
+    /// 사이즈와 색을 함께 바꾸는 동안 스타일을 한 번만 적용하기 위한 플래그
+    private var isConfiguring: Bool = false
+
+    private var resolvedWidthPadding: CGFloat {
+        return self.widthPadding ?? self.size.layoutMetrics.padding
     }
 
     /// 아이콘 이미지와 컨테이너 사이 여백. 기본값 0이면 아이콘이 컨테이너를 꽉 채운다. 외부에서 값을 지정해 여백을 줄 수 있다.
@@ -89,6 +141,18 @@ public final class DealiTag: UIView {
     private let rightIconContainer = UIView()
     private let rightIconImageView = UIImageView()
     private let titleLabel = UILabel()
+
+    /// 사이즈와 색을 밖에서 넣어 만든다. 폰트·좌우 여백·모서리는 사이즈가 정한 값으로 시작한다
+    public convenience init(size: ESize, color: DealiTagColor) {
+        self.init(frame: .zero)
+        self.configure(size: size, color: color)
+    }
+
+    /// DS에 정의된 타입을 넣어 만든다. 사이즈와 색은 타입이 정한 값으로 시작한다
+    public convenience init(type: EType) {
+        self.init(frame: .zero)
+        self.applyType(type)
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -121,7 +185,12 @@ public final class DealiTag: UIView {
     }
 
     private func initTag() {
-        self.type = .tagFilledLarge02
+        self.applyType(.tagFilledLarge02)
+    }
+
+    private func applyType(_ type: EType) {
+        self.currentType = type
+        self.configure(size: type.layoutSizeCategory, color: type.color)
     }
 
     private func setUpIcons() {
@@ -163,19 +232,27 @@ public final class DealiTag: UIView {
         }
     }
 
-    private func applyTypeStyle() {
-        let size = self.type.size
-        let category = self.type.layoutSizeCategory
-        let color = self.type.color
+    private func configure(size: ESize, color: DealiTagColor) {
+        self.isConfiguring = true
+        self.size = size
+        self.color = color
+        self.isConfiguring = false
+        self.applyStyle()
+    }
+
+    private func applyStyle() {
+        let size = self.size.layoutMetrics
+        let category = self.size
+        let color = self.color
         let iconDimension = category.iconDimension
         let gap = category.iconTextSpacing
 
-        self.titleLabel.font = self.type.font
-        self.titleLabel.textColor = color.textColor
-        self.setCornerRadius(size.cornerRadius)
+        self.titleLabel.font = self.titleFont ?? category.font
+        self.titleLabel.textColor = color.text
+        self.setCornerRadius(self.cornerRadius ?? size.cornerRadius)
 
-        self.backgroundColor = color.backgroundColor
-        if let borderColor = color.borderColor {
+        self.backgroundColor = color.background
+        if let borderColor = color.border {
             self.layer.borderColor = borderColor.cgColor
             self.layer.borderWidth = 1.0
         } else {
@@ -219,9 +296,9 @@ public final class DealiTag: UIView {
     }
 
     private func updateContentLayoutMargins() {
-        let size = self.type.size
-        let category = self.type.layoutSizeCategory
-        let gap = self.type.layoutSizeCategory.iconTextSpacing
+        let widthPadding = self.resolvedWidthPadding
+        let category = self.size
+        let gap = category.iconTextSpacing
         if self.showsIconArea {
             let padding = category.iconOnlyPadding
             self.contentStackView.layoutMargins = UIEdgeInsets(
@@ -233,8 +310,8 @@ public final class DealiTag: UIView {
             return
         }
 
-        let leftPadding = max(0, size.padding - (self.showsLeftIconArea ? gap : 0))
-        let rightPadding = max(0, size.padding - (self.showsRightIconArea ? gap : 0))
+        let leftPadding = max(0, widthPadding - (self.showsLeftIconArea ? gap : 0))
+        let rightPadding = max(0, widthPadding - (self.showsRightIconArea ? gap : 0))
         self.contentStackView.layoutMargins = UIEdgeInsets(
             top: 0,
             left: leftPadding,
@@ -244,8 +321,8 @@ public final class DealiTag: UIView {
     }
 
     private func refreshIcons() {
-        let color = self.type.color
-        let category = self.type.layoutSizeCategory
+        let color = self.color
+        let category = self.size
         let iconDimension = category.iconDimension
         let iconInset = self.iconImageInset
 
@@ -261,7 +338,7 @@ public final class DealiTag: UIView {
 
         if let img = self.icon {
             self.iconImageView.image = img.withRenderingMode(.alwaysTemplate)
-            self.iconImageView.tintColor = color.textColor
+            self.iconImageView.tintColor = color.text
             self.iconImageView.isHidden = false
         } else {
             self.iconImageView.image = nil
@@ -270,7 +347,7 @@ public final class DealiTag: UIView {
 
         if let img = self.leftIcon {
             self.leftIconImageView.image = img.withRenderingMode(.alwaysTemplate)
-            self.leftIconImageView.tintColor = color.textColor
+            self.leftIconImageView.tintColor = color.text
             self.leftIconImageView.isHidden = false
         } else {
             self.leftIconImageView.image = nil
@@ -279,7 +356,7 @@ public final class DealiTag: UIView {
 
         if let img = self.rightIcon {
             self.rightIconImageView.image = img.withRenderingMode(.alwaysTemplate)
-            self.rightIconImageView.tintColor = color.textColor
+            self.rightIconImageView.tintColor = color.text
             self.rightIconImageView.isHidden = false
         } else {
             self.rightIconImageView.image = nil
@@ -536,48 +613,58 @@ public extension DealiTag {
             return DealiTagSize(height: m.height, padding: m.padding, cornerRadius: m.cornerRadius)
         }
 
-        struct DealiTagColor {
-            var backgroundColor: UIColor
-            var textColor: UIColor
-            var borderColor: UIColor?
-        }
-
-        var color: DealiTagColor {
+        public var color: DealiTagColor {
             let name = self.rawValue
             let number = Int(name.suffix(2))
 
             if name.contains("Filled") == true {
                 switch number {
                 case 1:
-                    return DealiTagColor(backgroundColor: .primary03, textColor: .primary01)
+                    return DealiTagColor(background: .primary03, text: .primary01)
                 case 2:
-                    return DealiTagColor(backgroundColor: .secondary03, textColor: .secondary01)
+                    return DealiTagColor(background: .secondary03, text: .secondary01)
                 case 3:
-                    return DealiTagColor(backgroundColor: .secondary06, textColor: .secondary04)
+                    return DealiTagColor(background: .secondary06, text: .secondary04)
                 case 4:
-                    return DealiTagColor(backgroundColor: .g10, textColor: .g80)
+                    return DealiTagColor(background: .g10, text: .g80)
                 default: // 5
-                    return DealiTagColor(backgroundColor: .g10, textColor: .g100)
+                    return DealiTagColor(background: .g10, text: .g100)
                 }
             } else if name.contains("Outline") == true {
                 switch number {
                 case 1:
-                    return DealiTagColor(backgroundColor: .primary04, textColor: .primary01, borderColor: .primary01)
+                    return DealiTagColor(background: .primary04, text: .primary01, border: .primary01)
                 case 2:
-                    return DealiTagColor(backgroundColor: .primary04, textColor: .secondary01, borderColor: .secondary01)
+                    return DealiTagColor(background: .primary04, text: .secondary01, border: .secondary01)
                 case 3:
-                    return DealiTagColor(backgroundColor: .primary04, textColor: .secondary04, borderColor: .secondary04)
+                    return DealiTagColor(background: .primary04, text: .secondary04, border: .secondary04)
                 case 4:
-                    return DealiTagColor(backgroundColor: .primary04, textColor: .g80, borderColor: .g20)
+                    return DealiTagColor(background: .primary04, text: .g80, border: .g20)
                 default: // 5
-                    return DealiTagColor(backgroundColor: .primary04, textColor: .g100, borderColor: .g20)
+                    return DealiTagColor(background: .primary04, text: .g100, border: .g20)
                 }
             } else {
                 // Text 타입은 Large만 배경이 없고, 나머지 크기는 흰 배경이다
                 let backgroundColor: UIColor = self.layoutSizeCategory == .large ? .clear : .primary04
-                return DealiTagColor(backgroundColor: backgroundColor, textColor: .g100)
+                return DealiTagColor(background: backgroundColor, text: .g100)
             }
         }
     }
 
+}
+
+/**
+ 설명: 태그 색. 배경·글자·테두리 색을 묶어 태그에 넣는다
+ */
+public struct DealiTagColor {
+    public var background: UIColor
+    public var text: UIColor
+    /// nil이면 테두리를 그리지 않는다
+    public var border: UIColor?
+
+    public init(background: UIColor, text: UIColor, border: UIColor? = nil) {
+        self.background = background
+        self.text = text
+        self.border = border
+    }
 }

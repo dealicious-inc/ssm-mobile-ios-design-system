@@ -86,7 +86,7 @@ public struct TagView: View {
                     Text(text)
                         .font(Font(type.font))
                         .frame(height: type.size.height)
-                        .foregroundColor(Color(type.color.textColor))
+                        .foregroundColor(Color(type.color.text))
                     if showRightIcon {
                         iconView(
                             icon: rightIcon,
@@ -99,12 +99,12 @@ public struct TagView: View {
                 .padding(.trailing, rightPadding)
             }
         }
-        .background(Color(type.color.backgroundColor))
+        .background(Color(type.color.background))
         .cornerRadius(size.cornerRadius)
         .overlay(
             RoundedRectangle(cornerRadius: size.cornerRadius)
                 .stroke(
-                    Color(type.color.borderColor ?? .clear),
+                    Color(type.color.border ?? .clear),
                     lineWidth: 1.0
                 )
         )
@@ -121,7 +121,7 @@ public struct TagView: View {
                 icon
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(Color(type.color.textColor))
+                    .foregroundStyle(Color(type.color.text))
                     .padding(inset)
                     .frame(width: iconDimension, height: iconDimension)
             }
@@ -139,7 +139,7 @@ public struct TagView: View {
             icon
                 .resizable()
                 .renderingMode(.template)
-                .foregroundStyle(Color(type.color.textColor))
+                .foregroundStyle(Color(type.color.text))
                 .frame(width: iconDimension, height: iconDimension)
                 .padding(padding)
         }

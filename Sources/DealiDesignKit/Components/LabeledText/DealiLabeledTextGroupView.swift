@@ -78,30 +78,53 @@ public class DealiLabeledTextGroupView: UIView {
     
     public var titleImageName: String? {
         didSet {
-            guard let imageName = self.titleImageName else {
-                self.titleIconImageView.isHidden = true
-                return
-            }
-            
-            self.titleIconImageView.isHidden = false
-            self.titleIconImageView.image = UIImage.dealiIcon(named: imageName)?.withTintColor(.g100).resize(CGSize(width: 16.0, height: 16.0))
+            self.renderTitleIcon()
         }
     }
     
     public var title: String? {
         didSet {
-            guard let title = self.title else {
-                self.titleContainerStackView.isHidden = true
-                return
-            }
-            
-            self.titleContainerStackView.isHidden = false
-            self.titleLabel.attributedText = NSMutableAttributedString(string: title)
-                .font(.b3sb13)
-                .color(UIColor.g100)
-                .alignment(.left)
-                .setLineHeight()
+            self.renderTitle()
         }
+    }
+    
+    /// 타이틀 글자와 타이틀 아이콘 색. 기본값은 g100
+    public var titleColor: UIColor = .g100 {
+        didSet {
+            self.renderTitle()
+            self.renderTitleIcon()
+        }
+    }
+    
+    /// 타이틀 폰트. 기본값은 b3sb13
+    public var titleFont: UIFont = .b3sb13 {
+        didSet {
+            self.renderTitle()
+        }
+    }
+    
+    private func renderTitleIcon() {
+        guard let imageName = self.titleImageName else {
+            self.titleIconImageView.isHidden = true
+            return
+        }
+        
+        self.titleIconImageView.isHidden = false
+        self.titleIconImageView.image = UIImage.dealiIcon(named: imageName)?.withTintColor(self.titleColor).resize(CGSize(width: 16.0, height: 16.0))
+    }
+    
+    private func renderTitle() {
+        guard let title = self.title else {
+            self.titleContainerStackView.isHidden = true
+            return
+        }
+        
+        self.titleContainerStackView.isHidden = false
+        self.titleLabel.attributedText = NSMutableAttributedString(string: title)
+            .font(self.titleFont)
+            .color(self.titleColor)
+            .alignment(.left)
+            .setLineHeight()
     }
     
     /// DS에 정의된 프리셋으로 만든다. 스타일과 색은 프리셋이 정한 값으로 시작한다
@@ -110,11 +133,18 @@ public class DealiLabeledTextGroupView: UIView {
     }
     
     /// 스타일과 색을 밖에서 넣어 만든다. 폰트와 간격은 스타일이 정한 값으로 시작한다
-    public init(style: DealiLabeledTextStyle, color: UIColor) {
+    /// - Parameter title: 타이틀 문구·아이콘·색·폰트. nil이면 타이틀 영역을 그리지 않는다
+    public init(style: DealiLabeledTextStyle, color: UIColor, title: DealiLabeledTextTitle? = nil) {
         self.style = style
         self.color = color
         self.font = style.font
         self.itemSpacing = style.itemSpacing
+        self.title = title?.text
+        self.titleImageName = title?.imageName
+        if let title {
+            self.titleColor = title.color
+            self.titleFont = title.font
+        }
         
         super.init(frame: .zero)
         
@@ -161,6 +191,10 @@ public class DealiLabeledTextGroupView: UIView {
         }.snp.makeConstraints {
             $0.left.right.equalToSuperview()
         }
+        
+        // init 본문의 대입은 didSet을 부르지 않아 타이틀을 직접 그린다
+        self.renderTitle()
+        self.renderTitleIcon()
     }
     
     required init?(coder: NSCoder) {

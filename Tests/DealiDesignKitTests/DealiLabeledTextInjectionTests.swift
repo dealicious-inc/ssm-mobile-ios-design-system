@@ -126,6 +126,63 @@ final class DealiLabeledTextInjectionTests: XCTestCase {
         XCTAssertTrue(next.allSatisfy { $0.color == .g100 && $0.font == .b2sb14 && $0.itemSpacing == 12.0 })
     }
 
+    func testGroupTitleColorAndFontCanBeChanged() throws {
+        let group = DealiLabeledTextGroupView(style: .bullet, color: .g80)
+        group.title = "타이틀"
+        let titleLabel = try XCTUnwrap(self.labels(in: group).first { $0.attributedText?.string == "타이틀" })
+        XCTAssertEqual(titleLabel.attributedText?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .g100)
+        XCTAssertEqual(titleLabel.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, .b3sb13)
+
+        group.titleColor = .secondary07
+        group.titleFont = .b2sb14
+
+        XCTAssertEqual(titleLabel.attributedText?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .secondary07)
+        XCTAssertEqual(titleLabel.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, .b2sb14)
+
+        // 타이틀이 없는 묶음은 색·폰트를 바꿔도 타이틀 영역이 나타나지 않는다
+        let noTitleGroup = DealiLabeledTextGroupView(style: .bullet, color: .g80)
+        noTitleGroup.titleColor = .secondary07
+        XCTAssertTrue(self.labels(in: noTitleGroup).allSatisfy { $0.attributedText == nil })
+    }
+
+    func testGroupInitAppliesTitleValues() throws {
+        let title = DealiLabeledTextTitle(text: "타이틀", imageName: "ic_info", color: .secondary07, font: .b2sb14)
+        let group = DealiLabeledTextGroupView(style: .bullet, color: .g80, title: title)
+
+        XCTAssertEqual(group.title, "타이틀")
+        XCTAssertEqual(group.titleImageName, "ic_info")
+        let titleLabel = try XCTUnwrap(self.labels(in: group).first { $0.attributedText?.string == "타이틀" })
+        XCTAssertEqual(titleLabel.attributedText?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .secondary07)
+        XCTAssertEqual(titleLabel.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, .b2sb14)
+        XCTAssertEqual(titleLabel.superview?.isHidden, false, "타이틀을 넣으면 타이틀 영역이 보인다")
+
+        // 타이틀을 넣지 않으면 기본값으로 시작한다
+        let plain = DealiLabeledTextGroupView(style: .bullet, color: .g80)
+        XCTAssertNil(plain.title)
+        XCTAssertEqual(plain.titleColor, .g100)
+        XCTAssertEqual(plain.titleFont, .b3sb13)
+
+        // 문구만 넣은 타이틀은 색·폰트가 기본값이다
+        let textOnly = DealiLabeledTextGroupView(style: .bullet, color: .g80, title: DealiLabeledTextTitle(text: "문구만"))
+        XCTAssertEqual(textOnly.title, "문구만")
+        XCTAssertNil(textOnly.titleImageName)
+        XCTAssertEqual(textOnly.titleColor, .g100)
+        XCTAssertEqual(textOnly.titleFont, .b3sb13)
+    }
+
+    private func labels(in view: UIView) -> [UILabel] {
+        var result: [UILabel] = []
+        for subview in view.subviews {
+            if subview is DealiLabeledTextView { continue }
+            if let label = subview as? UILabel {
+                result.append(label)
+            } else {
+                result.append(contentsOf: self.labels(in: subview))
+            }
+        }
+        return result
+    }
+
     func testGroupFactoryKeepsPresetColor() {
         let group = DealiLabeledText.labeledTextBullet02()
         group.configure(modelArray: [DealiLabeledTextModel(message: "첫째")])

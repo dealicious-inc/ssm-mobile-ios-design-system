@@ -107,6 +107,25 @@ public enum DealiLabeledTextPreset {
     }
 }
 
+/**
+ 설명: LabeledText 묶음의 타이틀. 문구·아이콘·색·폰트를 묶어 묶음을 만들 때 넣는다
+ */
+public struct DealiLabeledTextTitle {
+    public var text: String
+    /// 타이틀 앞 아이콘 이름. nil이면 아이콘을 그리지 않는다
+    public var imageName: String?
+    /// 타이틀 글자와 타이틀 아이콘 색
+    public var color: UIColor
+    public var font: UIFont
+    
+    public init(text: String, imageName: String? = nil, color: UIColor = .g100, font: UIFont = .b3sb13) {
+        self.text = text
+        self.imageName = imageName
+        self.color = color
+        self.font = font
+    }
+}
+
 public struct DealiLabeledTextModel {
     public var message: String?
     public var attributedMessage: NSMutableAttributedString?

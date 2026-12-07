@@ -183,10 +183,10 @@ final class LabeledTextComponentViewController: UIViewController {
             $0.itemSpacing = 12.0
         }
         
-        let injectedGroupView = DealiLabeledTextGroupView(style: .bullet, color: .secondary07)
+        let injectedGroupTitle = DealiLabeledTextTitle(text: "그룹에 색 주입 (타이틀도 생성할 때 주입)", imageName: "ic_info", color: .secondary07, font: .b2sb14)
+        let injectedGroupView = DealiLabeledTextGroupView(style: .bullet, color: .secondary07, title: injectedGroupTitle)
         injectedStackView.addArrangedSubview(injectedGroupView)
         injectedGroupView.do {
-            $0.title = "그룹에 색 주입"
             $0.configure(modelArray: [DealiLabeledTextModel(message: "그룹 첫째 항목"), DealiLabeledTextModel(message: "그룹 둘째 항목")])
         }
         

@@ -29,6 +29,8 @@ public extension UIColor {
     static var secondary04: UIColor { SecondaryColor.secondary04.color() }
     static var secondary05: UIColor { SecondaryColor.secondary05.color() }
     static var secondary06: UIColor { SecondaryColor.secondary06.color() }
+    static var secondary07: UIColor { SecondaryColor.secondary07.color() }
+    static var secondary08: UIColor { SecondaryColor.secondary08.color() }
 }
 
 // MARK: - Gray

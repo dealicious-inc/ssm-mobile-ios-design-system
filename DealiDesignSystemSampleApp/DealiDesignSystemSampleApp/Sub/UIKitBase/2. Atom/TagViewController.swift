@@ -66,6 +66,24 @@ class TagViewController: UIViewController {
         }
     }
 
+    /// 사이즈·색을 밖에서 넣어 만드는 SwiftUI 태그 예시
+    private func addInjectedSwiftUITags() {
+        let filledColor = DealiTagColor(background: .secondary08, text: .secondary07)
+        let outlineColor = DealiTagColor(background: .primary04, text: .secondary07, border: .secondary07)
+
+        for size in DealiTag.ESize.allCases {
+            let tag = TagView(text: "filled \(size.rawValue)", size: size, color: filledColor)
+            self.stackView.addArrangedSubview(tag.UIKit())
+        }
+
+        let outlineTag = TagView(text: "outline medium", size: .medium, color: outlineColor)
+        self.stackView.addArrangedSubview(outlineTag.UIKit())
+
+        // 폰트·좌우 여백·모서리를 기본값에서 바꾼 예시
+        let overriddenTag = TagView(text: "값 변경", size: .medium, color: filledColor, titleFont: .b3sb13, widthPadding: 12.0, cornerRadius: 13.0)
+        self.stackView.addArrangedSubview(overriddenTag.UIKit())
+    }
+
     override func loadView() {
         self.view = UIView()
 
@@ -97,6 +115,8 @@ class TagViewController: UIViewController {
 
         if isSwiftUI == false {
             self.addInjectedTags()
+        } else {
+            self.addInjectedSwiftUITags()
         }
 
         for size in DealiTag.ESize.allCases {

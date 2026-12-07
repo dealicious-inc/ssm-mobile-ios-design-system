@@ -45,14 +45,9 @@ public enum LabeledTextPreset {
     case labeledTextCustom01
     case labeledTextCustom02
     
-    enum DealiLabeledTextIStyle: Equatable {
-        case bullet
-        case number
-        case icon
-        case custom
-    }
+    typealias DealiLabeledTextIStyle = DealiLabeledTextStyle
     
-    var style: DealiLabeledTextIStyle {
+    public var style: DealiLabeledTextStyle {
         switch self {
         case .labeledTextBullet01, .labeledTextBullet02:
             return .bullet
@@ -66,10 +61,10 @@ public enum LabeledTextPreset {
     }
     
     var font: UIFont {
-        return .b3r13
+        return self.style.font
     }
     
-    var textColor: UIColor {
+    public var textColor: UIColor {
         switch self {
         case .labeledTextBullet02, .labeledTextNumber02, .labeledTextIcon02, .labeledTextCustom02:
             return UIColor.g100
@@ -81,12 +76,7 @@ public enum LabeledTextPreset {
     
     // MARK: itemSpacing - item간의 거리값
     var itemSpacing: CGFloat {
-        switch self {
-        case .labeledTextNumber01, .labeledTextNumber02:
-            return 4.0
-        default:
-            return 8.0
-        }
+        return self.style.itemSpacing
     }
 }
 

@@ -32,6 +32,12 @@ final public class DealiLabeledTextView: UIView {
         }
     }
     
+    /// 앞 표시 영역의 높이. 문구 첫 줄 가운데에 오도록 한 줄 높이에 맞추고, 아이콘(16)보다 작아지지 않게 한다
+    private var leadingHeight: CGFloat {
+        let lineHeight = self.font.dealiLineHeight
+        return (self.style == .icon ? max(lineHeight, 16.0) : lineHeight)
+    }
+    
     private let labeledStackView = UIStackView()
     private lazy var bulletView = UIView()
     private lazy var iconImageView = UIImageView()
@@ -96,7 +102,7 @@ final public class DealiLabeledTextView: UIView {
             $0.distribution = .fill
         }.snp.makeConstraints {
             $0.top.left.equalToSuperview()
-            $0.height.equalTo(self.font.dealiLineHeight)
+            $0.height.equalTo(self.leadingHeight)
         }
         
         self.addSubview(self.messageLabel)
@@ -192,7 +198,7 @@ final public class DealiLabeledTextView: UIView {
         self.renderIcon()
         // 앞 표시는 첫 줄 가운데에 오도록 문구 한 줄 높이에 맞춘다
         self.labeledStackView.snp.updateConstraints {
-            $0.height.equalTo(self.font.dealiLineHeight)
+            $0.height.equalTo(self.leadingHeight)
         }
     }
     

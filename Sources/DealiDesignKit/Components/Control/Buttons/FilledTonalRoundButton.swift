@@ -180,15 +180,13 @@ public enum ButtonFilledTonalRoundConfig: ClickableUnitButtonConfig {
     case semiMedium
     case small
 
+    /// 이 설정에 대응하는 스타일. 폰트·좌우 여백·모서리는 스타일에서 가져온다
+    public var style: ClickableUnitButton.Style {
+        return .filledTonalRound
+    }
+    
     public var font: ClickableUnitButtonFont {
-        switch self {
-        case .large:
-            return ClickableUnitButtonFont.set(font: .b1sb15)
-        case .medium, .semiMedium:
-            return ClickableUnitButtonFont.set(font: .b2sb14)
-        case .small:
-            return ClickableUnitButtonFont.set(font: .b3sb13)
-        }
+        return ClickableUnitButtonFont.set(font: self.style.font(with: self.buttonType))
     }
 
     public var buttonType: ClickableUnitButton.ButtonPreset.ButtonType {
@@ -205,10 +203,10 @@ public enum ButtonFilledTonalRoundConfig: ClickableUnitButtonConfig {
     }
 
     public var buttonPadding: ClickableUnitButton.ButtonPreset.ButtonPadding {
-        return .normal
+        return self.style.buttonPadding
     }
 
     public var cornerRadius: ClickableUnitButton.ButtonPreset.Corner {
-        return .round
+        return self.style.corner
     }
 }

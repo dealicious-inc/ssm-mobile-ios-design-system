@@ -289,17 +289,18 @@ public enum ButtonTextConfig: ClickableUnitButtonConfig {
     case roundSemiMedium
     case roundSmall
 
-    public var font: ClickableUnitButtonFont {
+    /// 이 설정에 대응하는 스타일. 폰트·좌우 여백·모서리는 스타일에서 가져온다
+    public var style: ClickableUnitButton.Style {
         switch self {
-        case .large, .roundLarge:
-            return ClickableUnitButtonFont.set(font: .b1sb15)
-        case .medium, .roundMedium:
-            return ClickableUnitButtonFont.set(font: .b2r14)
-        case .semiMedium, .roundSemiMedium:
-            return ClickableUnitButtonFont.set(font: .b2r14)
-        case .small, .roundSmall:
-            return ClickableUnitButtonFont.set(font: .b3r13)
+        case .roundLarge, .roundMedium, .roundSemiMedium, .roundSmall:
+            return .textRound
+        case .large, .medium, .semiMedium, .small:
+            return .text
         }
+    }
+    
+    public var font: ClickableUnitButtonFont {
+        return ClickableUnitButtonFont.set(font: self.style.font(with: self.buttonType))
     }
 
     public var buttonType: ClickableUnitButton.ButtonPreset.ButtonType {
@@ -316,20 +317,10 @@ public enum ButtonTextConfig: ClickableUnitButtonConfig {
     }
 
     public var buttonPadding: ClickableUnitButton.ButtonPreset.ButtonPadding {
-        switch self {
-        case .roundLarge, .roundMedium, .roundSemiMedium, .roundSmall:
-            return .text
-        default:
-            return .normal
-        }
+        return self.style.buttonPadding
     }
 
     public var cornerRadius: ClickableUnitButton.ButtonPreset.Corner {
-        switch self {
-        case .roundLarge, .roundMedium, .roundSemiMedium, .roundSmall:
-            return .round
-        default:
-            return .normal
-        }
+        return self.style.corner
     }
 }

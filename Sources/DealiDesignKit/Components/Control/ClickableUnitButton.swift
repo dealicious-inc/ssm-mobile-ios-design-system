@@ -22,6 +22,8 @@ public class ClickableUnitButton: SystemButton {
 
     private var preset: ClickableUnitButton.ButtonPreset
     private var gradientBackgroundLayer: CAGradientLayer?
+    /// gradientBackgroundLayer를 만든 그라데이션. 상태 색이 바뀔 때 다시 만들지 판단한다
+    private var appliedGradient: GradientConfigurable?
     private let contentContainerView = UIView()
     private let contentStackView = UIStackView()
     private let dealiTitleLabel = UILabel()
@@ -41,10 +43,19 @@ public class ClickableUnitButton: SystemButton {
         return indicatorView
     }()
     
+    /// title 대입이 attributedTitle을 만드는 동안만 켠다
+    private var isApplyingPlainTitle: Bool = false
+    /// 지금 보이는 문구가 title로 넣은 것인지. attributedTitle을 직접 넣으면 꺼진다
+    private var isPlainTitle: Bool = false
+    
     public var title: String? {
         didSet {
+            self.isApplyingPlainTitle = true
+            defer { self.isApplyingPlainTitle = false }
+            
             guard let title = self.title else {
                 self.attributedTitle = nil
+                self.isPlainTitle = false
                 return
             }
             let titleFont: UIFont = (self.isEnabled == true ? (self.preset.font?.normal ?? .b3sb13) : (self.preset.font?.disabled ?? .b3sb13))
@@ -54,11 +65,15 @@ public class ClickableUnitButton: SystemButton {
                 .alignment(.center)
                 .lineBreakMode(.byTruncatingTail)
                 .setLineHeight()
+            self.isPlainTitle = true
         }
     }
 
     public var attributedTitle: NSAttributedString? {
         didSet {
+            if self.isApplyingPlainTitle == false {
+                self.isPlainTitle = false
+            }
             self.dealiTitleLabel.attributedText = attributedTitle
             self.dealiTitleLabel.isHidden = (attributedTitle?.string.isEmpty ?? true)
             self.updateContent()
@@ -166,29 +181,30 @@ public class ClickableUnitButton: SystemButton {
         }
         set {
             self.preset.color = newValue
-            self.gradientBackgroundLayer?.removeFromSuperlayer()
-            self.gradientBackgroundLayer = nil
-            self.setBackgroundGradient(color: newValue.normal)
             self.updateColor(color: self.stateColor)
-            self.setNeedsLayout()
         }
     }
     
     /// 타이틀 폰트. 기본값은 사이즈와 스타일이 정한다
+    ///
+    /// `title`로 넣은 문구에 적용된다. `attributedTitle`로 직접 넣은 문구는 이 값을 바꿔도 다시 만들지 않는다.
+    /// 다만 `isEnabled`를 대입하면 라벨 폰트를 이 값으로 다시 넣는 기존 동작은 그대로다(폰트 속성 없이 넣은 `attributedTitle`이 이 폰트로 그려진다).
     public var titleFont: UIFont {
         get {
             return self.preset.font?.normal ?? .b3sb13
         }
         set {
             self.preset.font = ClickableUnitButtonFont.set(font: newValue)
-            // title로 넣은 문구만 새 폰트로 다시 만든다. attributedTitle로 넣은 문구는 호출한 쪽 속성을 유지한다
-            if let title = self.title {
+            // 지금 보이는 문구가 title로 넣은 것일 때만 새 폰트로 다시 만든다
+            if self.isPlainTitle == true, let title = self.title {
                 self.title = title
             }
         }
     }
     
     /// 상하 여백. 기본값은 사이즈가 정한다
+    ///
+    /// 높이 제약 없이 쓰면 UIButton 기본 높이보다 작아지지는 않는다. 더 낮은 버튼은 높이 제약을 같이 건다.
     public var heightPadding: CGFloat {
         get {
             return self.preset.heightPadding ?? 0.0
@@ -331,7 +347,6 @@ public class ClickableUnitButton: SystemButton {
             $0.centerY.equalToSuperview()
         }
         
-        self.setBackgroundGradient(color: self.preset.color?.normal)
         self.updateColor(color: self.preset.color?.normal)
     }
     
@@ -339,16 +354,27 @@ public class ClickableUnitButton: SystemButton {
         fatalError("init(coder:) has not been implemented")
     }
     
-    /// Gradient Background
-    private func setBackgroundGradient(color: ClickableUnitButtonColorSet?) {
-        guard let gradient = color?.gradient else { return }
-        if let gradientBackgroundLayer = self.gradientBackgroundLayer {
-            gradientBackgroundLayer.removeFromSuperlayer()
-            self.gradientBackgroundLayer = nil
+    /// 지금 상태 색의 그라데이션을 보인다. 그라데이션이 없는 색이면 숨기고, 같은 그라데이션이면 레이어를 다시 만들지 않는다
+    private func updateGradient(_ gradient: GradientConfigurable?) {
+        guard let gradient else {
+            self.gradientBackgroundLayer?.isHidden = true
+            return
         }
-
-        let gradientLayer = self.setSystemGradient(gradient)
-        self.gradientBackgroundLayer = gradientLayer
+        
+        if self.gradientBackgroundLayer == nil || self.isSameAsAppliedGradient(gradient) == false {
+            self.gradientBackgroundLayer?.removeFromSuperlayer()
+            self.gradientBackgroundLayer = self.setSystemGradient(gradient)
+            self.appliedGradient = gradient
+        }
+        self.gradientBackgroundLayer?.isHidden = false
+    }
+    
+    private func isSameAsAppliedGradient(_ gradient: GradientConfigurable) -> Bool {
+        guard let applied = self.appliedGradient else { return false }
+        return applied.colors == gradient.colors
+            && applied.location == gradient.location
+            && applied.startPoint == gradient.startPoint
+            && applied.endPoint == gradient.endPoint
     }
     
     /// content 상태 업데이트
@@ -379,11 +405,7 @@ public class ClickableUnitButton: SystemButton {
             // 테두리 있는 색에서 없는 색으로 바뀌면 직전에 그린 테두리를 지운다
             self.layer.borderWidth = 0.0
         }
-        if color.gradient != nil {
-            self.gradientBackgroundLayer?.isHidden = false
-        } else {
-            self.gradientBackgroundLayer?.isHidden = true
-        }
+        self.updateGradient(color.gradient)
         
         if let attributedText = self.dealiTitleLabel.attributedText {
             self.dealiTitleLabel.attributedText = NSMutableAttributedString(attributedString: attributedText).color(color.text)

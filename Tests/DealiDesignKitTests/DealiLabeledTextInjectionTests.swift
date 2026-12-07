@@ -94,6 +94,26 @@ final class DealiLabeledTextInjectionTests: XCTestCase {
         XCTAssertEqual(self.messageAttribute(.foregroundColor, in: view), UIColor.primary01)
     }
 
+    /// 앞 표시 영역은 문구 한 줄 높이를 따라가고, 아이콘 스타일은 아이콘(16)보다 작아지지 않는다
+    func testLeadingHeightFollowsFont() throws {
+        let bullet = DealiLabeledTextView(style: .bullet, color: .g80, model: DealiLabeledTextModel(message: "문구"))
+        XCTAssertEqual(self.leadingHeightConstant(in: bullet), UIFont.b3r13.dealiLineHeight)
+
+        bullet.font = .sh2sb18
+        XCTAssertEqual(self.leadingHeightConstant(in: bullet), UIFont.sh2sb18.dealiLineHeight)
+        XCTAssertNotEqual(UIFont.sh2sb18.dealiLineHeight, UIFont.b3r13.dealiLineHeight)
+
+        let icon = DealiLabeledTextView(style: .icon, color: .g80, model: DealiLabeledTextModel(message: "문구", iconName: "ic_info"))
+        icon.font = .c1sb10
+        XCTAssertLessThan(UIFont.c1sb10.dealiLineHeight, 16.0)
+        XCTAssertEqual(self.leadingHeightConstant(in: icon), 16.0)
+    }
+
+    private func leadingHeightConstant(in view: DealiLabeledTextView) -> CGFloat? {
+        guard let stackView = self.leadingStackView(in: view) else { return nil }
+        return stackView.constraints.first { $0.firstItem === stackView && $0.firstAttribute == .height && $0.secondItem == nil }?.constant
+    }
+
     func testItemSpacingCanBeChangedAfterInit() throws {
         let view = DealiLabeledTextView(style: .bullet, color: .g80, model: DealiLabeledTextModel(message: "문구"))
         view.frame = CGRect(x: 0.0, y: 0.0, width: 320.0, height: 40.0)
@@ -142,7 +162,9 @@ final class DealiLabeledTextInjectionTests: XCTestCase {
         // 타이틀이 없는 묶음은 색·폰트를 바꿔도 타이틀 영역이 나타나지 않는다
         let noTitleGroup = DealiLabeledTextGroupView(style: .bullet, color: .g80)
         noTitleGroup.titleColor = .secondary07
-        XCTAssertTrue(self.labels(in: noTitleGroup).allSatisfy { $0.attributedText == nil })
+        let hiddenTitleLabel = try XCTUnwrap(self.labels(in: noTitleGroup).first)
+        XCTAssertNil(hiddenTitleLabel.attributedText)
+        XCTAssertEqual(hiddenTitleLabel.superview?.isHidden, true)
     }
 
     func testGroupInitAppliesTitleValues() throws {

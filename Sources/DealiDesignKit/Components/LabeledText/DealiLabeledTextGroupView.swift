@@ -43,7 +43,32 @@ public class DealiLabeledText {
 
 public class DealiLabeledTextGroupView: UIView {
     
-    private let preset: DealiLabeledTextPreset
+    private let style: DealiLabeledTextStyle
+    
+    /// 항목의 문구·불릿·번호·아이콘 색. 생성할 때 넣은 값을 나중에 바꿀 수 있다
+    public var color: UIColor {
+        didSet {
+            self.itemViews.forEach { $0.color = self.color }
+        }
+    }
+    
+    /// 항목 문구 폰트. 기본값은 스타일이 정한다
+    public var font: UIFont {
+        didSet {
+            self.itemViews.forEach { $0.font = self.font }
+        }
+    }
+    
+    /// 항목의 앞 표시와 문구 사이 간격. 기본값은 스타일이 정한다
+    public var itemSpacing: CGFloat {
+        didSet {
+            self.itemViews.forEach { $0.itemSpacing = self.itemSpacing }
+        }
+    }
+    
+    private var itemViews: [DealiLabeledTextView] {
+        return self.labeledTextStackView.arrangedSubviews.compactMap { $0 as? DealiLabeledTextView }
+    }
     
     private let titleContainerStackView = UIStackView()
     private let titleIconImageView = UIImageView()
@@ -79,8 +104,17 @@ public class DealiLabeledTextGroupView: UIView {
         }
     }
     
-    public init(preset: DealiLabeledTextPreset) {
-        self.preset = preset
+    /// DS에 정의된 프리셋으로 만든다. 스타일과 색은 프리셋이 정한 값으로 시작한다
+    public convenience init(preset: DealiLabeledTextPreset) {
+        self.init(style: preset.style, color: preset.textColor)
+    }
+    
+    /// 스타일과 색을 밖에서 넣어 만든다. 폰트와 간격은 스타일이 정한 값으로 시작한다
+    public init(style: DealiLabeledTextStyle, color: UIColor) {
+        self.style = style
+        self.color = color
+        self.font = style.font
+        self.itemSpacing = style.itemSpacing
         
         super.init(frame: .zero)
         
@@ -141,9 +175,11 @@ public class DealiLabeledTextGroupView: UIView {
             var cModel = model
             cModel.number = (index + 1)
             
-            let itemView = DealiLabeledTextView(preset: self.preset)
+            let itemView = DealiLabeledTextView(style: self.style, color: self.color)
             self.labeledTextStackView.addArrangedSubview(itemView)
             itemView.then {
+                $0.font = self.font
+                $0.itemSpacing = self.itemSpacing
                 $0.configure(model: cModel)
             }.snp.makeConstraints {
                 $0.left.right.equalToSuperview()

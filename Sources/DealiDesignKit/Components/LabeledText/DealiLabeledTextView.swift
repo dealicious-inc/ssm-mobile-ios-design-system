@@ -9,21 +9,39 @@ import UIKit
 
 final public class DealiLabeledTextView: UIView {
     
-    private let preset: DealiLabeledTextPreset
+    private let style: DealiLabeledTextStyle
+    
+    /// 문구·불릿·번호·아이콘 색. 생성할 때 넣은 값을 나중에 바꿀 수 있다
+    public var color: UIColor {
+        didSet {
+            self.applyAppearance()
+        }
+    }
+    
+    /// 문구 폰트. 기본값은 스타일이 정한다
+    public var font: UIFont {
+        didSet {
+            self.applyAppearance()
+        }
+    }
+    
+    /// 앞 표시와 문구 사이 간격. 기본값은 스타일이 정한다
+    public var itemSpacing: CGFloat {
+        didSet {
+            self.applyItemSpacing()
+        }
+    }
     
     private let labeledStackView = UIStackView()
+    private lazy var bulletView = UIView()
     private lazy var iconImageView = UIImageView()
     private lazy var numberingLabel = UILabel()
     private let messageLabel = UILabel()
     
+    /// message로 넣은 문구. attributedMessage로 넣으면 nil이 되고, 그 문구는 색·폰트를 바꿔도 호출한 쪽 속성을 유지한다
     private var message: String? {
         didSet {
-            guard let message = self.message else { return }
-            self.attributedMessage = NSMutableAttributedString(string: message)
-                .font(self.preset.font)
-                .color(self.preset.textColor)
-                .alignment(.left)
-                .setLineHeight()
+            self.renderMessage()
         }
     }
     
@@ -35,23 +53,13 @@ final public class DealiLabeledTextView: UIView {
     
     private var number: Int? {
         didSet {
-            guard let number = self.number, self.preset.style == .number else { return }
-            let numberString = "\(number)."
-            self.numberingLabel.attributedText = NSMutableAttributedString(string: numberString)
-                .font(self.preset.font)
-                .color(self.preset.textColor)
-                .alignment(.left)
-                .setLineHeight()
-            self.numberingLabel.snp.updateConstraints {
-                $0.width.equalTo(CGFloat(numberString.size(withAttributes: [.font: self.preset.font]).width))
-            }
+            self.renderNumber()
         }
     }
     
     private var iconName: String? {
         didSet {
-            guard let iconName = self.iconName, self.preset.style == .icon else { return }
-            self.iconImageView.image = UIImage.dealiIcon(named: iconName)?.withTintColor(self.preset.textColor).resize(CGSize(width: 16.0, height: 16.0))
+            self.renderIcon()
         }
     }
     
@@ -66,20 +74,29 @@ final public class DealiLabeledTextView: UIView {
         }
     }
     
-    public init(preset: DealiLabeledTextPreset) {
-        self.preset = preset
+    /// DS에 정의된 프리셋으로 만든다. 스타일과 색은 프리셋이 정한 값으로 시작한다
+    public convenience init(preset: DealiLabeledTextPreset) {
+        self.init(style: preset.style, color: preset.textColor)
+    }
+    
+    /// 스타일과 색을 밖에서 넣어 만든다. 폰트와 간격은 스타일이 정한 값으로 시작한다
+    public init(style: DealiLabeledTextStyle, color: UIColor) {
+        self.style = style
+        self.color = color
+        self.font = style.font
+        self.itemSpacing = style.itemSpacing
         
         super.init(frame: .zero)
         
         self.addSubview(self.labeledStackView)
         self.labeledStackView.then {
             $0.axis = .horizontal
-            $0.spacing = preset.itemSpacing
+            $0.spacing = self.itemSpacing
             $0.alignment = .center
             $0.distribution = .fill
         }.snp.makeConstraints {
             $0.top.left.equalToSuperview()
-            $0.height.equalTo(18.0)
+            $0.height.equalTo(self.font.dealiLineHeight)
         }
         
         self.addSubview(self.messageLabel)
@@ -87,17 +104,16 @@ final public class DealiLabeledTextView: UIView {
             $0.numberOfLines = 0
         }.snp.makeConstraints {
             $0.top.bottom.right.equalToSuperview()
-            $0.left.equalTo(labeledStackView.snp.right).offset(self.preset.itemSpacing)
+            $0.left.equalTo(labeledStackView.snp.right).offset(self.itemSpacing)
         }
         
-        switch self.preset.style {
+        switch self.style {
         case .bullet:
-            let bulletImageView = UIImageView()
-            self.labeledStackView.addArrangedSubview(bulletImageView)
-            bulletImageView.then {
+            self.labeledStackView.addArrangedSubview(self.bulletView)
+            self.bulletView.then {
                 $0.layer.cornerRadius = 1.5
                 $0.layer.masksToBounds = true
-                $0.backgroundColor = self.preset.textColor
+                $0.backgroundColor = self.color
             }.snp.makeConstraints {
                 $0.size.equalTo(CGSize(width: 3.0, height: 3.0))
             }
@@ -127,6 +143,7 @@ final public class DealiLabeledTextView: UIView {
         if let message = model.message {
             self.message = message
         } else if let attributedMessage = model.attributedMessage {
+            self.message = nil
             self.attributedMessage = attributedMessage
         }
         
@@ -136,6 +153,55 @@ final public class DealiLabeledTextView: UIView {
         self.textLinkHandler = model.textLinkHandler
         
         self.updateMessageLinkTapGesture()
+    }
+    
+    private func renderMessage() {
+        guard let message = self.message else { return }
+        self.attributedMessage = NSMutableAttributedString(string: message)
+            .font(self.font)
+            .color(self.color)
+            .alignment(.left)
+            .setLineHeight()
+    }
+    
+    private func renderNumber() {
+        guard let number = self.number, self.style == .number else { return }
+        let numberString = "\(number)."
+        self.numberingLabel.attributedText = NSMutableAttributedString(string: numberString)
+            .font(self.font)
+            .color(self.color)
+            .alignment(.left)
+            .setLineHeight()
+        self.numberingLabel.snp.updateConstraints {
+            $0.width.equalTo(CGFloat(numberString.size(withAttributes: [.font: self.font]).width))
+        }
+    }
+    
+    private func renderIcon() {
+        guard let iconName = self.iconName, self.style == .icon else { return }
+        self.iconImageView.image = UIImage.dealiIcon(named: iconName)?.withTintColor(self.color).resize(CGSize(width: 16.0, height: 16.0))
+    }
+    
+    /// 색·폰트가 바뀌면 이미 그린 문구와 앞 표시를 다시 그린다
+    private func applyAppearance() {
+        if self.style == .bullet {
+            self.bulletView.backgroundColor = self.color
+        }
+        self.renderMessage()
+        self.renderNumber()
+        self.renderIcon()
+        // 앞 표시는 첫 줄 가운데에 오도록 문구 한 줄 높이에 맞춘다
+        self.labeledStackView.snp.updateConstraints {
+            $0.height.equalTo(self.font.dealiLineHeight)
+        }
+    }
+    
+    private func applyItemSpacing() {
+        self.labeledStackView.spacing = self.itemSpacing
+        self.messageLabel.snp.updateConstraints {
+            $0.left.equalTo(self.labeledStackView.snp.right).offset(self.itemSpacing)
+        }
+        self.setNeedsLayout()
     }
     
     /// textLinkHandler 유무에 따라 messageLabel의 탭 제스처를 연결하거나 해제한다. configure를 다시 호출해도 제스처가 중복 등록되지 않는다
@@ -170,6 +236,11 @@ final public class DealiLabeledTextView: UIView {
     
     public convenience init(preset: DealiLabeledTextPreset, model: DealiLabeledTextModel) {
         self.init(preset: preset)
+        self.configure(model: model)
+    }
+    
+    public convenience init(style: DealiLabeledTextStyle, color: UIColor, model: DealiLabeledTextModel) {
+        self.init(style: style, color: color)
         self.configure(model: model)
     }
 }

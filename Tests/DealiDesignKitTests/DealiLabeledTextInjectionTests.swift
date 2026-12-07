@@ -1,0 +1,148 @@
+//
+//  DealiLabeledTextInjectionTests.swift
+//  DealiDesignKit
+//
+//  Created by 이창호 on 12/7/26.
+//
+
+import XCTest
+@testable import DealiDesignKit
+
+/**
+ 설명: 스타일·색을 밖에서 넣어 만드는 LabeledText의 기본값과 값 변경 검증
+ */
+final class DealiLabeledTextInjectionTests: XCTestCase {
+
+    private let presets: [DealiLabeledTextPreset] = [
+        .labeledTextBullet01, .labeledTextBullet02,
+        .labeledTextNumber01, .labeledTextNumber02,
+        .labeledTextIcon01, .labeledTextIcon02,
+        .labeledTextCustom01, .labeledTextCustom02
+    ]
+
+    /// DealiLabeledTextView의 직속 subview중 messageLabel만 UILabel이다
+    private func messageLabel(in view: DealiLabeledTextView) -> UILabel? {
+        return view.subviews.compactMap { $0 as? UILabel }.first
+    }
+
+    private func messageAttribute<T>(_ key: NSAttributedString.Key, in view: DealiLabeledTextView) -> T? {
+        return self.messageLabel(in: view)?.attributedText?.attribute(key, at: 0, effectiveRange: nil) as? T
+    }
+
+    /// 앞 표시(불릿·번호·아이콘)가 들어가는 스택. messageLabel 왼쪽에 놓인다
+    private func leadingStackView(in view: DealiLabeledTextView) -> UIStackView? {
+        return view.subviews.compactMap { $0 as? UIStackView }.first
+    }
+
+    func testPresetKeepsItsStyleColorFontAndSpacing() {
+        let expected: [(DealiLabeledTextStyle, UIColor, CGFloat)] = [
+            (.bullet, .g80, 8.0), (.bullet, .g100, 8.0),
+            (.number, .g80, 4.0), (.number, .g100, 4.0),
+            (.icon, .g80, 8.0), (.icon, .g100, 8.0),
+            (.custom, .g80, 8.0), (.custom, .g100, 8.0)
+        ]
+
+        for (preset, (style, color, spacing)) in zip(self.presets, expected) {
+            XCTAssertEqual(preset.style, style, "\(preset)")
+
+            let view = DealiLabeledTextView(preset: preset, model: DealiLabeledTextModel(message: "문구", iconName: "ic_info", number: 1))
+            XCTAssertEqual(view.color, color, "\(preset)")
+            XCTAssertEqual(view.font, .b3r13, "\(preset)")
+            XCTAssertEqual(view.itemSpacing, spacing, "\(preset)")
+            XCTAssertEqual(self.messageAttribute(.foregroundColor, in: view), color, "\(preset)")
+            XCTAssertEqual(self.messageAttribute(.font, in: view), UIFont.b3r13, "\(preset)")
+        }
+    }
+
+    func testInitAppliesStyleDefaultsAndColor() {
+        let view = DealiLabeledTextView(style: .bullet, color: .secondary07, model: DealiLabeledTextModel(message: "문구"))
+
+        XCTAssertEqual(view.font, .b3r13)
+        XCTAssertEqual(view.itemSpacing, 8.0)
+        XCTAssertEqual(self.messageAttribute(.foregroundColor, in: view), UIColor.secondary07)
+        XCTAssertEqual(self.leadingStackView(in: view)?.arrangedSubviews.first?.backgroundColor, .secondary07, "불릿도 같은 색이다")
+    }
+
+    func testColorAndFontCanBeChangedAfterInit() {
+        let view = DealiLabeledTextView(style: .bullet, color: .g80, model: DealiLabeledTextModel(message: "문구"))
+
+        view.color = .secondary07
+        view.font = .b2sb14
+
+        XCTAssertEqual(self.messageAttribute(.foregroundColor, in: view), UIColor.secondary07)
+        XCTAssertEqual(self.messageAttribute(.font, in: view), UIFont.b2sb14)
+        XCTAssertEqual(self.leadingStackView(in: view)?.arrangedSubviews.first?.backgroundColor, .secondary07)
+    }
+
+    func testNumberFollowsColorChange() {
+        let view = DealiLabeledTextView(style: .number, color: .g80, model: DealiLabeledTextModel(message: "문구", number: 3))
+
+        view.color = .secondary07
+
+        let numberLabel = self.leadingStackView(in: view)?.arrangedSubviews.first as? UILabel
+        XCTAssertEqual(numberLabel?.attributedText?.string, "3.")
+        XCTAssertEqual(numberLabel?.attributedText?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .secondary07)
+    }
+
+    /// attributedMessage로 넣은 문구는 색을 바꿔도 호출한 쪽 속성을 유지한다
+    func testAttributedMessageKeepsCallerAttributes() {
+        let attributed = NSMutableAttributedString(string: "문구").font(.b3r13).color(.primary01)
+        let view = DealiLabeledTextView(style: .bullet, color: .g80, model: DealiLabeledTextModel(attributedMessage: attributed))
+
+        view.color = .secondary07
+
+        XCTAssertEqual(self.messageAttribute(.foregroundColor, in: view), UIColor.primary01)
+    }
+
+    func testItemSpacingCanBeChangedAfterInit() throws {
+        let view = DealiLabeledTextView(style: .bullet, color: .g80, model: DealiLabeledTextModel(message: "문구"))
+        view.frame = CGRect(x: 0.0, y: 0.0, width: 320.0, height: 40.0)
+        view.layoutIfNeeded()
+        let baseLeft = try XCTUnwrap(self.messageLabel(in: view)).frame.minX
+
+        view.itemSpacing = 12.0
+        view.layoutIfNeeded()
+
+        XCTAssertEqual(try XCTUnwrap(self.messageLabel(in: view)).frame.minX, baseLeft + 4.0, accuracy: 0.01)
+    }
+
+    func testGroupAppliesInjectedValuesToItems() {
+        let group = DealiLabeledTextGroupView(style: .bullet, color: .secondary07)
+        group.configure(modelArray: [DealiLabeledTextModel(message: "첫째"), DealiLabeledTextModel(message: "둘째")])
+
+        let items = self.itemViews(in: group)
+        XCTAssertEqual(items.count, 2)
+        XCTAssertTrue(items.allSatisfy { $0.color == .secondary07 })
+
+        group.color = .g100
+        group.font = .b2sb14
+        group.itemSpacing = 12.0
+        XCTAssertTrue(items.allSatisfy { $0.color == .g100 && $0.font == .b2sb14 && $0.itemSpacing == 12.0 })
+
+        // 다시 configure해도 바꾼 값이 새 항목에 적용된다
+        group.configure(modelArray: [DealiLabeledTextModel(message: "셋째")])
+        let next = self.itemViews(in: group)
+        XCTAssertEqual(next.count, 1)
+        XCTAssertTrue(next.allSatisfy { $0.color == .g100 && $0.font == .b2sb14 && $0.itemSpacing == 12.0 })
+    }
+
+    func testGroupFactoryKeepsPresetColor() {
+        let group = DealiLabeledText.labeledTextBullet02()
+        group.configure(modelArray: [DealiLabeledTextModel(message: "첫째")])
+
+        XCTAssertEqual(group.color, .g100)
+        XCTAssertTrue(self.itemViews(in: group).allSatisfy { $0.color == .g100 })
+    }
+
+    private func itemViews(in view: UIView) -> [DealiLabeledTextView] {
+        var result: [DealiLabeledTextView] = []
+        for subview in view.subviews {
+            if let item = subview as? DealiLabeledTextView {
+                result.append(item)
+            } else {
+                result.append(contentsOf: self.itemViews(in: subview))
+            }
+        }
+        return result
+    }
+}

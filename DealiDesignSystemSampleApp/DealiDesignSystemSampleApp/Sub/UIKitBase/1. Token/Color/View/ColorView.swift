@@ -39,6 +39,8 @@ struct ColorView: View {
                 ColorData(name: "secondary04", color: UIColor.secondary04.asColor()),
                 ColorData(name: "secondary05", color: UIColor.secondary05.asColor()),
                 ColorData(name: "secondary06", color: UIColor.secondary06.asColor(), isDarkShade: false),
+                ColorData(name: "secondary07", color: UIColor.secondary07.asColor()),
+                ColorData(name: "secondary08", color: UIColor.secondary08.asColor(), isDarkShade: false),
             ]
         ),
 

@@ -14,6 +14,7 @@ struct ButtonTestView: View {
         NavigationView {
             ScrollView(.vertical) {
                 VStack(spacing: 10) {
+                    injectedContainer
                     loadingContainer
                     enabledContainer
                     imageContainer
@@ -34,6 +35,57 @@ struct ButtonTestView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.gray)
         }.navigationBarTitle("Button", displayMode: .inline)
+    }
+    
+    /// 사이즈·스타일·색을 밖에서 넣어 만드는 버튼 예시
+    @ViewBuilder
+    private var injectedContainer: some View {
+        let moaColor = ClickableUnitButtonColor(
+            normal: ClickableUnitButtonColorSet(background: .primary04, text: .secondary07, border: .secondary07),
+            disabled: ClickableUnitButtonColorSet(background: .primary04, text: .g50, border: .g30),
+            selected: ClickableUnitButtonColorSet(background: .secondary08, text: .secondary07, border: .secondary07)
+        )
+        let filledColor = ClickableUnitButtonColor(
+            normal: ClickableUnitButtonColorSet(background: .secondary07, text: .primary04),
+            disabled: ClickableUnitButtonColorSet(background: .g20, text: .g50)
+        )
+        
+        VStack(spacing: 10) {
+            Text("size · style · color 주입")
+                .fontWeight(.bold)
+            
+            HStack(spacing: 10) {
+                // 탭하면 선택 색으로 바뀐다
+                let selectableViewModel = ButtonViewModel(size: .small, style: .outlineRound, color: moaColor, title: "선택")
+                ButtonView(viewModel: selectableViewModel) {
+                    selectableViewModel.isSelected.toggle()
+                    selectableViewModel.title = (selectableViewModel.isSelected == true ? "해제" : "선택")
+                }
+                
+                ButtonView(size: .small, style: .outlineRound, color: moaColor, title: "비활성", isEnabled: false)
+                
+                ButtonView(size: .medium, style: .filled, color: filledColor, title: "filled")
+            }
+            
+            HStack(spacing: 10) {
+                // 폰트·여백·모서리를 기본값에서 바꾼 예시
+                let overriddenViewModel: ButtonViewModel = {
+                    let viewModel = ButtonViewModel(size: .small, style: .outline, color: moaColor, title: "값 변경")
+                    viewModel.titleFont = .b2sb14
+                    viewModel.heightPadding = 12.0
+                    viewModel.widthPadding = ClickableUnitButtonWidthPadding(normal: 24.0, withImage: 20.0)
+                    viewModel.cornerRadius = 12.0
+                    return viewModel
+                }()
+                ButtonView(viewModel: overriddenViewModel)
+                
+                // 탭하면 생성 뒤에 색을 바꾼다
+                let recolorViewModel = ButtonViewModel(size: .medium, style: .filledRound, color: filledColor, title: "색 변경")
+                ButtonView(viewModel: recolorViewModel) {
+                    recolorViewModel.color = moaColor
+                }
+            }
+        }
     }
     
     @ViewBuilder

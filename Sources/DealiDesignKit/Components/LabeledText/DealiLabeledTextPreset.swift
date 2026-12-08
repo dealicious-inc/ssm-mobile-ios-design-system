@@ -7,6 +7,34 @@
 
 import UIKit
 
+/**
+ 설명: 문구 앞에 붙는 표시의 종류. 폰트와 표시·문구 사이 간격의 기본값을 정한다
+ */
+public enum DealiLabeledTextStyle: Equatable {
+    /// ● 문구
+    case bullet
+    /// 1. 문구
+    case number
+    /// (아이콘) 문구
+    case icon
+    /// [customView] 문구
+    case custom
+
+    public var font: UIFont {
+        return .b3r13
+    }
+
+    /// 표시와 문구 사이 간격
+    public var itemSpacing: CGFloat {
+        switch self {
+        case .number:
+            return 4.0
+        case .bullet, .icon, .custom:
+            return 8.0
+        }
+    }
+}
+
 public enum DealiLabeledTextPreset {
     
     /**
@@ -44,14 +72,9 @@ public enum DealiLabeledTextPreset {
     case labeledTextCustom01
     case labeledTextCustom02
     
-    enum DealiLabeledTextIStyle: Equatable {
-        case bullet
-        case number
-        case icon
-        case custom
-    }
+    typealias DealiLabeledTextIStyle = DealiLabeledTextStyle
     
-    var style: DealiLabeledTextIStyle {
+    public var style: DealiLabeledTextStyle {
         switch self {
         case .labeledTextBullet01, .labeledTextBullet02:
             return .bullet
@@ -65,10 +88,10 @@ public enum DealiLabeledTextPreset {
     }
     
     var font: UIFont {
-        return .b3r13
+        return self.style.font
     }
     
-    var textColor: UIColor {
+    public var textColor: UIColor {
         switch self {
         case .labeledTextBullet02, .labeledTextNumber02, .labeledTextIcon02, .labeledTextCustom02:
             return UIColor.g100
@@ -80,12 +103,26 @@ public enum DealiLabeledTextPreset {
     
     // MARK: itemSpacing - item간의 거리값
     var itemSpacing: CGFloat {
-        switch self {
-        case .labeledTextNumber01, .labeledTextNumber02:
-            return 4.0
-        default:
-            return 8.0
-        }
+        return self.style.itemSpacing
+    }
+}
+
+/**
+ 설명: LabeledText 묶음의 타이틀. 문구·아이콘·색·폰트를 묶어 묶음을 만들 때 넣는다
+ */
+public struct DealiLabeledTextTitle {
+    public var text: String
+    /// 타이틀 앞 아이콘 이름. nil이면 아이콘을 그리지 않는다
+    public var imageName: String?
+    /// 타이틀 글자와 타이틀 아이콘 색
+    public var color: UIColor
+    public var font: UIFont
+    
+    public init(text: String, imageName: String? = nil, color: UIColor = .g100, font: UIFont = .b3sb13) {
+        self.text = text
+        self.imageName = imageName
+        self.color = color
+        self.font = font
     }
 }
 

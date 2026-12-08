@@ -10,287 +10,233 @@ import UIKit
 extension DealiControl {
     // MARK: Large
     public static func btnOutlineLarge01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.large,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .large, style: .outline, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineLarge02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.large,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .large, style: .outline, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineLarge03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.large,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .large, style: .outline, color: ButtonOutlineColor.secondary01.attribute)
     }
    
     public static func btnOutlineLarge04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.large,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .large, style: .outline, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineLarge05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.large,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .large, style: .outline, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineLarge06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.large,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .large, style: .outline, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - Medium
     public static func btnOutlineMedium01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.medium,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .medium, style: .outline, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineMedium02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.medium,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .medium, style: .outline, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineMedium03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.medium,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .medium, style: .outline, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineMedium04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.medium,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .medium, style: .outline, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineMedium05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.medium,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .medium, style: .outline, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineMedium06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.medium,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .medium, style: .outline, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - Semi Medium
     public static func btnOutlineSemiMedium01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.semiMedium,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outline, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineSemiMedium02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.semiMedium,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outline, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineSemiMedium03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.semiMedium,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outline, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineSemiMedium04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.semiMedium,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outline, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineSemiMedium05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.semiMedium,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outline, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineSemiMedium06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.semiMedium,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outline, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - Small
     public static func btnOutlineSmall01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.small,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .small, style: .outline, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineSmall02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.small,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .small, style: .outline, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineSmall03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.small,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .small, style: .outline, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineSmall04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.small,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .small, style: .outline, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineSmall05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.small,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .small, style: .outline, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineSmall06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.small,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .small, style: .outline, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: OutlineRound Large
     public static func btnOutlineRoundLarge01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundLarge,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .large, style: .outlineRound, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineRoundLarge02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundLarge,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .large, style: .outlineRound, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineRoundLarge03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundLarge,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .large, style: .outlineRound, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineRoundLarge04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundLarge,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .large, style: .outlineRound, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineRoundLarge05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundLarge,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .large, style: .outlineRound, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineRoundLarge06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundLarge,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .large, style: .outlineRound, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - OutlineRound Medium
     public static func btnOutlineRoundMedium01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundMedium,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .medium, style: .outlineRound, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineRoundMedium02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundMedium,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .medium, style: .outlineRound, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineRoundMedium03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundMedium,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .medium, style: .outlineRound, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineRoundMedium04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundMedium,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .medium, style: .outlineRound, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineRoundMedium05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundMedium,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .medium, style: .outlineRound, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineRoundMedium06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundMedium,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .medium, style: .outlineRound, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - OutlineRound SemiMedium
     public static func btnOutlineRoundSemiMedium01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSemiMedium,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outlineRound, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineRoundSemiMedium02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSemiMedium,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outlineRound, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineRoundSemiMedium03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSemiMedium,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outlineRound, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineRoundSemiMedium04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSemiMedium,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outlineRound, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineRoundSemiMedium05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSemiMedium,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outlineRound, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineRoundSemiMedium06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSemiMedium,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .semiMedium, style: .outlineRound, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - OutlineRound Small
     public static func btnOutlineRoundSmall01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.primary01.attribute)
     }
     
     public static func btnOutlineRoundSmall02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.primary02.attribute)
     }
     
     public static func btnOutlineRoundSmall03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     public static func btnOutlineRoundSmall04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     public static func btnOutlineRoundSmall05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     public static func btnOutlineRoundSmall06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary04.attribute)
     }
     
     // MARK: - RoundOutline (deprecated, btnOutlineRoundSmall 로 이름 통일)
     @available(*, deprecated, renamed: "btnOutlineRoundSmall01")
     public static func btnRoundOutlineSmall01() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.primary01)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.primary01.attribute)
     }
     
     @available(*, deprecated, renamed: "btnOutlineRoundSmall02")
     public static func btnRoundOutlineSmall02() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.primary02)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.primary02.attribute)
     }
     
     @available(*, deprecated, renamed: "btnOutlineRoundSmall03")
     public static func btnRoundOutlineSmall03() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary01)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary01.attribute)
     }
     
     @available(*, deprecated, renamed: "btnOutlineRoundSmall04")
     public static func btnRoundOutlineSmall04() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary02)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary02.attribute)
     }
     
     @available(*, deprecated, renamed: "btnOutlineRoundSmall05")
     public static func btnRoundOutlineSmall05() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary03)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary03.attribute)
     }
     
     @available(*, deprecated, renamed: "btnOutlineRoundSmall06")
     public static func btnRoundOutlineSmall06() -> ClickableUnitButtonComponent {
-        return ClickableUnitButtonComponent(config: ButtonOutlineConfig.roundSmall,
-                                        color: ButtonOutlineColor.secondary04)
+        return ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: ButtonOutlineColor.secondary04.attribute)
     }
 }
 
@@ -339,17 +285,18 @@ public enum ButtonOutlineConfig: ClickableUnitButtonConfig {
     case roundSemiMedium
     case roundSmall
     
-    public var font: ClickableUnitButtonFont {
+    /// 이 설정에 대응하는 스타일. 폰트·좌우 여백·모서리는 스타일에서 가져온다
+    public var style: ClickableUnitButton.Style {
         switch self {
-        case .large, .roundLarge:
-            return ClickableUnitButtonFont.set(font: .b1sb15)
-        case .medium, .roundMedium:
-            return ClickableUnitButtonFont.set(font: .b2sb14)
-        case .semiMedium, .roundSemiMedium:
-            return ClickableUnitButtonFont.set(font: .b2sb14)
-        case .small, .roundSmall:
-            return ClickableUnitButtonFont.set(font: .b3sb13)
+        case .roundLarge, .roundMedium, .roundSemiMedium, .roundSmall:
+            return .outlineRound
+        case .large, .medium, .semiMedium, .small:
+            return .outline
         }
+    }
+    
+    public var font: ClickableUnitButtonFont {
+        return ClickableUnitButtonFont.set(font: self.style.font(with: self.buttonType))
     }
     
     public var buttonType: ClickableUnitButton.ButtonPreset.ButtonType {
@@ -366,15 +313,10 @@ public enum ButtonOutlineConfig: ClickableUnitButtonConfig {
     }
     
     public var buttonPadding: ClickableUnitButton.ButtonPreset.ButtonPadding {
-        return .normal
+        return self.style.buttonPadding
     }
     
     public var cornerRadius: ClickableUnitButton.ButtonPreset.Corner {
-        switch self {
-        case .roundLarge, .roundMedium, .roundSemiMedium, .roundSmall:
-            return .round
-        default:
-            return .normal
-        }
+        return self.style.corner
     }
 }

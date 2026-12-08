@@ -26,6 +26,8 @@ enum SecondaryColor: Int, SystemColorConfig {
     case secondary04 = 0xFF7C44
     case secondary05 = 0xFF6827
     case secondary06 = 0xFFECDB
+    case secondary07 = 0x00AB5E
+    case secondary08 = 0xEDFAEE
 }
 
 enum GrayColor: Int, SystemColorConfig {

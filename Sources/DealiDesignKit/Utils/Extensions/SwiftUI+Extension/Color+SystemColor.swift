@@ -27,6 +27,8 @@ public extension Color {
     static var secondary04: Color { UIColor.secondary04.asColor() }
     static var secondary05: Color { UIColor.secondary05.asColor() }
     static var secondary06: Color { UIColor.secondary06.asColor() }
+    static var secondary07: Color { UIColor.secondary07.asColor() }
+    static var secondary08: Color { UIColor.secondary08.asColor() }
 }
 
 // MARK: - Gray

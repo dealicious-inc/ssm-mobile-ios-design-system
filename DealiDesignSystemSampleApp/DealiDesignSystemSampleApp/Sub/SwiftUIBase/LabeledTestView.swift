@@ -15,6 +15,7 @@ struct LabeledTestView: View {
         NavigationView {
             ScrollView(.vertical) {
                 VStack(spacing: 20) {
+                    injectedLabeledTextView
                     singleLabeledTextView
                     labeledTextGroupView
                 }
@@ -23,6 +24,28 @@ struct LabeledTestView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.white)
         }.navigationBarTitle("Labeled Text", displayMode: .inline)
+    }
+    
+    /// 스타일·색을 밖에서 넣어 만드는 예시
+    @ViewBuilder
+    private var injectedLabeledTextView: some View {
+        VStack(spacing: 8) {
+            LabeledTextView(style: .bullet, color: .secondary07)
+                .model(LabeledTextModel(message: AttributedString("bullet 스타일에 secondary07 색을 넣은 항목")))
+            
+            LabeledTextView(style: .number, color: .g80)
+                .color(.secondary07)
+                .textFont(.b2sb14)
+                .itemSpacing(12.0)
+                .model(LabeledTextModel(message: AttributedString("색·폰트·간격을 바꾼 항목")))
+                .number(1)
+            
+            LabeledTextGroupView(style: .bullet,
+                                 color: .secondary07,
+                                 title: DealiLabeledTextTitle(text: "그룹에 색 주입 (타이틀도 생성할 때 주입)", imageName: "ic_info", color: .secondary07, font: .b2sb14))
+                .labeledModelArray([LabeledTextModel(message: AttributedString("그룹 첫째 항목")),
+                                    LabeledTextModel(message: AttributedString("그룹 둘째 항목"))])
+        }
     }
     
     @ViewBuilder

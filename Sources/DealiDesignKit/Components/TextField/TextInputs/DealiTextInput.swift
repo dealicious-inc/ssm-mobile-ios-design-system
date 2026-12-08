@@ -646,8 +646,8 @@ final class DealiTextInputTitleView: UIStackView {
     private let titleLabel = UILabel()
     /// 필수입력사항인지 나타내는 뱃지
     private var requiredBadge = UIView()
-    private let notVerifiedBadge = DealiTag()
-    private let verifiedBadge = DealiTag()
+    private let notVerifiedBadge = DealiTag(type: .tagOutlineSmall01)
+    private let verifiedBadge = DealiTag(type: .tagOutlineSmall02)
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -721,14 +721,12 @@ final class DealiTextInputTitleView: UIStackView {
         
         self.addArrangedSubview(self.notVerifiedBadge)
         self.notVerifiedBadge.do {
-            $0.type = .tagOutlineSmall01
             $0.text = "미인증"
             $0.isHidden = true
         }
         
         self.addArrangedSubview(self.verifiedBadge)
         self.verifiedBadge.do {
-            $0.type = .tagOutlineSmall02
             $0.text = "인증 완료"
             $0.isHidden = true
         }

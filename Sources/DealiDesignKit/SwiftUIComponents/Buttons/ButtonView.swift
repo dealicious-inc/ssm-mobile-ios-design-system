@@ -10,25 +10,93 @@ import SwiftUI
 //config
 
 public final class ButtonViewModel: ObservableObject {
-    @Published var type: ButtonView.ButtonConfigStyle = .btnFilledLarge01
     @Published public var title: String?
     @Published public var isEnabled: Bool = true
     @Published public var isLoading: Bool = false
+    /// 선택 색을 넣은 버튼만 색이 바뀐다
+    @Published public var isSelected: Bool = false
     
     @Published public var leftImage: ClickableImage?
     @Published public var rightImage: ClickableImage?
     var titleAlignment: TextAlignment = .center
     
-    @Published var style = ConfigStyle()
+    /// 상태별 색. 생성할 때 넣은 값을 나중에 바꿀 수 있다
+    @Published public var color: ClickableUnitButtonColor
+    /// 타이틀 폰트. 기본값은 사이즈와 스타일이 정한다
+    @Published public var titleFont: UIFont
+    /// 상하 여백. 기본값은 사이즈가 정한다
+    @Published public var heightPadding: CGFloat
+    /// 좌우 여백과 이미지·타이틀 간격. 기본값은 사이즈와 스타일이 정한다
+    @Published public var widthPadding: ClickableUnitButtonWidthPadding
+    /// 모서리 반경. nil이면 사이즈와 스타일이 정한 값을 쓴다
+    @Published public var cornerRadius: CGFloat?
     
-    public init(type: ButtonView.ButtonConfigStyle,
-                title: String,
-                isEnabled: Bool = true,
-                isLoading: Bool = false,
-                leftImage: ClickableImage? = nil,
-                rightImage: ClickableImage? = nil,
-                titleAlignment: TextAlignment = .center) {
-        self.type = type
+    let size: ClickableUnitButton.Size
+    /// 사이즈와 스타일이 정한 모서리 모양
+    let corner: ClickableUnitButton.ButtonPreset.Corner
+    
+    /// 사이즈·스타일·색을 밖에서 넣어 만든다. 폰트·여백·모서리는 사이즈와 스타일이 정한 값으로 시작한다
+    public convenience init(size: ClickableUnitButton.Size,
+                            style: ClickableUnitButton.Style,
+                            color: ClickableUnitButtonColor,
+                            title: String,
+                            isEnabled: Bool = true,
+                            isLoading: Bool = false,
+                            leftImage: ClickableImage? = nil,
+                            rightImage: ClickableImage? = nil,
+                            titleAlignment: TextAlignment = .center) {
+        self.init(size: size,
+                  titleFont: style.font(with: size),
+                  widthPadding: style.buttonPadding.widthPadding(with: size),
+                  corner: style.corner,
+                  color: color,
+                  title: title,
+                  isEnabled: isEnabled,
+                  isLoading: isLoading,
+                  leftImage: leftImage,
+                  rightImage: rightImage,
+                  titleAlignment: titleAlignment)
+    }
+    
+    /// DS에 정의된 타입으로 만든다. 사이즈·폰트·여백·모서리·색은 타입이 정한 값으로 시작한다
+    public convenience init(type: ButtonView.ButtonConfigStyle,
+                            title: String,
+                            isEnabled: Bool = true,
+                            isLoading: Bool = false,
+                            leftImage: ClickableImage? = nil,
+                            rightImage: ClickableImage? = nil,
+                            titleAlignment: TextAlignment = .center) {
+        let config = type.config
+        self.init(size: config.buttonType,
+                  titleFont: config.font.normal,
+                  widthPadding: config.buttonPadding.widthPadding(with: config.buttonType),
+                  corner: config.cornerRadius,
+                  color: type.color.attribute,
+                  title: title,
+                  isEnabled: isEnabled,
+                  isLoading: isLoading,
+                  leftImage: leftImage,
+                  rightImage: rightImage,
+                  titleAlignment: titleAlignment)
+    }
+    
+    private init(size: ClickableUnitButton.Size,
+                 titleFont: UIFont,
+                 widthPadding: ClickableUnitButtonWidthPadding,
+                 corner: ClickableUnitButton.ButtonPreset.Corner,
+                 color: ClickableUnitButtonColor,
+                 title: String,
+                 isEnabled: Bool,
+                 isLoading: Bool,
+                 leftImage: ClickableImage?,
+                 rightImage: ClickableImage?,
+                 titleAlignment: TextAlignment) {
+        self.size = size
+        self.corner = corner
+        self.color = color
+        self.titleFont = titleFont
+        self.heightPadding = size.heightPadding
+        self.widthPadding = widthPadding
         self.title = title
         self.isEnabled = isEnabled
         self.isLoading = isLoading
@@ -38,19 +106,26 @@ public final class ButtonViewModel: ObservableObject {
         self.titleAlignment = titleAlignment
     }
     
-    internal struct ConfigStyle {
-        var config: ClickableUnitButtonConfig = ButtonFilledConfig.large
-        var color: ClickableUnitButtonColorConfig = ButtonFilledColor.primary01
-        
-        var backgroundColor: Color?
-        var gradientBackground: GradientBackground?
-        var foregroundColor: Color?
-        var borderColor: Color = .clear
-        
-        var font: Font?
-        var heightPadding: CGFloat = 0.0
-        var widthPadding: ClickableUnitButtonWidthPadding?
-        var cornerRadius: ClickableUnitButton.ButtonPreset.Corner = .normal
+    /// 지금 상태(비활성 > 선택 > 기본)에 맞는 색
+    var stateColor: ClickableUnitButtonColorSet {
+        guard self.isEnabled == true else { return self.color.disabled }
+        if self.isSelected == true, let selected = self.color.selected {
+            return selected
+        }
+        return self.color.normal
+    }
+    
+    /// 높이에 따라 cornerRadius 계산
+    func radius(height: CGFloat) -> CGFloat {
+        if let cornerRadius = self.cornerRadius {
+            return cornerRadius
+        }
+        switch self.corner {
+        case .normal:
+            return self.corner.radius(with: self.size)
+        case .round:
+            return height / 2.0
+        }
     }
 }
 
@@ -67,8 +142,6 @@ public struct ButtonView: View {
     ) {
         self.viewModel = viewModel
         self.action = action ?? {}
-        
-        self.setConfigStyle(config: viewModel.type.config, color: viewModel.type.color)
     }
     
     public init(type: ButtonConfigStyle,
@@ -89,6 +162,29 @@ public struct ButtonView: View {
             self.init(viewModel: viewModel, action: action)
         }
     
+    /// 사이즈·스타일·색을 밖에서 넣어 만든다. 생성 뒤에 값을 바꾸려면 `ButtonViewModel`을 만들어 넘긴다
+    public init(size: ClickableUnitButton.Size,
+                style: ClickableUnitButton.Style,
+                color: ClickableUnitButtonColor,
+                title: String,
+                isEnabled: Bool = true,
+                isLoading: Bool = false,
+                leftImage: ClickableImage? = nil,
+                rightImage: ClickableImage? = nil,
+                titleAlignment: TextAlignment = .center,
+                action: (() -> Void)? = nil) {
+        let viewModel = ButtonViewModel(size: size,
+                                        style: style,
+                                        color: color,
+                                        title: title,
+                                        isEnabled: isEnabled,
+                                        isLoading: isLoading,
+                                        leftImage: leftImage,
+                                        rightImage: rightImage,
+                                        titleAlignment: titleAlignment)
+        self.init(viewModel: viewModel, action: action)
+    }
+    
     public var body: some View {
         ZStack {
             buttonContainerView
@@ -100,29 +196,28 @@ public struct ButtonView: View {
                 EmptyView()
             }
         }
-        .onChange(of: viewModel.isEnabled) { newValue in
-            setColorConfigStyle(isEnabled: newValue)
-        }
     }
     
     @ViewBuilder
     private var buttonContainerView: some View {
+        let stateColor = viewModel.stateColor
+        
         Button(action: self.action) {
             EmptyView()
         }
         .background(
             GeometryReader { geo in
                 Group {
-                    if let gradientBackground = viewModel.style.gradientBackground {
+                    if let gradient = stateColor.gradient {
                         LinearGradient(
-                            gradient: Gradient(colors: gradientBackground.colors),
-                            startPoint: gradientBackground.startPoint,
-                            endPoint: gradientBackground.endPoint
+                            gradient: Gradient(colors: gradient.colors.map { Color($0) }),
+                            startPoint: UnitPoint(x: gradient.startPoint.x, y: gradient.startPoint.y),
+                            endPoint: UnitPoint(x: gradient.endPoint.x, y: gradient.endPoint.y)
                         )
-                        .clipShape(RoundedRectangle(cornerRadius: self.getRadius(geo: geo)))
+                        .clipShape(RoundedRectangle(cornerRadius: viewModel.radius(height: geo.size.height)))
                     } else {
-                        viewModel.style.backgroundColor
-                            .clipShape(RoundedRectangle(cornerRadius: self.getRadius(geo: geo)))
+                        Color(stateColor.background)
+                            .clipShape(RoundedRectangle(cornerRadius: viewModel.radius(height: geo.size.height)))
                     }
                 }
             }
@@ -130,8 +225,8 @@ public struct ButtonView: View {
         .disabled(!viewModel.isEnabled)
         .overlay(
             GeometryReader { geo in
-                RoundedRectangle(cornerRadius: self.getRadius(geo: geo))
-                    .stroke(viewModel.style.borderColor)
+                RoundedRectangle(cornerRadius: viewModel.radius(height: geo.size.height))
+                    .stroke(Color(stateColor.border ?? .clear))
             }
         )
         .buttonStyle(ButtonViewStyle(viewModel: viewModel))
@@ -150,51 +245,6 @@ public struct ButtonView: View {
                 isRotating = false
             }
     }
-    
-    /// 높이에 따라 cornerRadius 계산
-    private func getRadius(geo: GeometryProxy) -> CGFloat {
-        switch viewModel.style.cornerRadius {
-        case .normal:
-            return viewModel.style.cornerRadius.radius(with: viewModel.style.config.buttonType)
-        case .round:
-            return geo.size.height / 2.0
-        }
-    }
-}
-
-// MARK: - Set Button StyleConfig
-public extension ButtonView {
-    private mutating func setConfigStyle(config: ClickableUnitButtonConfig, color: ClickableUnitButtonColorConfig) {
-        viewModel.style.config = config
-        viewModel.style.color = color
-        viewModel.style.font = Font(config.font.normal)
-        viewModel.style.heightPadding = config.buttonType.heightPadding
-        viewModel.style.widthPadding = config.buttonPadding.widthPadding(with: config.buttonType)
-        viewModel.style.cornerRadius = config.cornerRadius
-        
-        self.setColorConfigStyle(isEnabled: true)
-    }
-    
-    private func setColorConfigStyle(isEnabled: Bool = true) {
-        let attribute = viewModel.style.color.attribute
-        if isEnabled {
-            if let gradient = attribute.normal.gradient {
-                viewModel.style.gradientBackground = GradientBackground(colors: gradient.colors.map { Color($0) },
-                                                                  startPoint: UnitPoint(x: gradient.startPoint.x, y: gradient.startPoint.y),
-                                                                  endPoint: UnitPoint(x: gradient.endPoint.x, y: gradient.endPoint.y))
-            } else {
-                viewModel.style.backgroundColor = Color(attribute.normal.background)
-            }
-            viewModel.style.foregroundColor = viewModel.isLoading ? .clear : Color(attribute.normal.text)
-            viewModel.style.borderColor = Color(attribute.normal.border ?? .clear)
-        } else {
-            viewModel.style.backgroundColor = Color(attribute.disabled.background)
-            viewModel.style.foregroundColor = viewModel.isLoading ? .clear : Color(attribute.disabled.text)
-            viewModel.style.borderColor = Color(attribute.disabled.border ?? .clear)
-        }
-    }
-    
-    
 }
 
 // MARK: - HighlightButtonStyle
@@ -202,12 +252,10 @@ struct ButtonViewStyle: ButtonStyle {
     @ObservedObject var viewModel: ButtonViewModel
     
     func makeBody(configuration: Configuration) -> some View {
-        let textColor = self.viewModel.isEnabled
-                ? self.viewModel.style.color.attribute.normal.text
-                : self.viewModel.style.color.attribute.disabled.text
+        let textColor = self.viewModel.stateColor.text
         
         ZStack {
-            HStack(spacing: viewModel.style.widthPadding?.internalSpacing) {
+            HStack(spacing: viewModel.widthPadding.internalSpacing) {
                 if let leftImageSet = viewModel.leftImage, let leftImage = self.processedUIImage(imageSet: leftImageSet) {
                     if leftImageSet.needOriginColor == true {
                         Image(uiImage: leftImage).renderingMode(.original)
@@ -220,8 +268,8 @@ struct ButtonViewStyle: ButtonStyle {
                 
                 AttributedText(
                     AttributedString(viewModel.title ?? "")
-                        .setFont(viewModel.style.font)
-                        .setColor(viewModel.isLoading ? .clear : viewModel.style.foregroundColor),
+                        .setFont(Font(viewModel.titleFont))
+                        .setColor(viewModel.isLoading ? .clear : Color(textColor)),
                     alignment: viewModel.titleAlignment
                 )
                 .frame(maxWidth: .infinity)
@@ -239,15 +287,15 @@ struct ButtonViewStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.leading,
                      viewModel.leftImage != nil && !viewModel.isLoading
-                     ? (viewModel.style.widthPadding?.withImage ?? 0.0)
-                     : (viewModel.style.widthPadding?.normal ?? 0.0)
+                     ? viewModel.widthPadding.withImage
+                     : viewModel.widthPadding.normal
             )
             .padding(.trailing,
                      viewModel.rightImage != nil && !viewModel.isLoading
-                     ? (viewModel.style.widthPadding?.withImage ?? 0.0)
-                     : (viewModel.style.widthPadding?.normal ?? 0.0)
+                     ? viewModel.widthPadding.withImage
+                     : viewModel.widthPadding.normal
             )
-            .padding(.vertical, viewModel.style.heightPadding)
+            .padding(.vertical, viewModel.heightPadding)
             .background(
                 Group {
                     if configuration.isPressed,
@@ -266,7 +314,7 @@ struct ButtonViewStyle: ButtonStyle {
     @ViewBuilder
     private var rippleView: some View {
         GeometryReader { geo in
-            RoundedRectangle(cornerRadius: self.getRadius(geo: geo))
+            RoundedRectangle(cornerRadius: viewModel.radius(height: geo.size.height))
                 .fill(Color(.b2))
                 .allowsHitTesting(false)
         }
@@ -278,33 +326,23 @@ struct ButtonViewStyle: ButtonStyle {
             return nil
         }
         
-        let targetSize = self.viewModel.style.config.buttonType.imageSize
+        let targetSize = self.viewModel.size.imageSize
         let resized = leftImage.resize(targetSize)
         
         return resized.withRenderingMode(.alwaysOriginal)
     }
-    
-    /// 높이에 따라 cornerRadius 계산
-    private func getRadius(geo: GeometryProxy) -> CGFloat {
-        switch viewModel.style.cornerRadius {
-        case .normal:
-            return viewModel.style.cornerRadius.radius(with: viewModel.style.config.buttonType)
-        case .round:
-            return geo.size.height / 2.0
-        }
-    }
-}
-
-// MARK: - GradientBackground
-struct GradientBackground {
-    let colors: [Color]
-    let startPoint: UnitPoint
-    let endPoint: UnitPoint
 }
 
 // MARK: - Preview
 #Preview {
-    ButtonView(type: .btnFilledLarge01, title: "btnFilledLarge01")
+    VStack(spacing: 12.0) {
+        ButtonView(type: .btnFilledLarge01, title: "btnFilledLarge01")
+        ButtonView(size: .small,
+                   style: .outlineRound,
+                   color: ClickableUnitButtonColor(normal: ClickableUnitButtonColorSet(background: .primary04, text: .secondary07, border: .secondary07),
+                                                   disabled: ClickableUnitButtonColorSet(background: .primary04, text: .g50, border: .g30)),
+                   title: "size · style · color 주입")
+    }
 }
 
 // MARK: - Style

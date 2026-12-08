@@ -96,6 +96,8 @@ class ButtonViewController: UIViewController {
             $0.leftImage = ClickableImage(UIImage.dealiIcon(named: "ic_download_2")?.resize(CGSize(width: 16.0, height: 16.0)))
         }
         
+        self.addInjectedButtons()
+        
         var buttonArray: [UIView] = []
 
         let largeButtonArray: [UIView] = [DealiControl.btnFilledLarge01(),
@@ -386,6 +388,88 @@ class ButtonViewController: UIViewController {
             self.stackView.addArrangedSubview(button)
         }
 
+    }
+    
+    /// 사이즈·스타일·색을 밖에서 넣어 만드는 버튼 예시
+    private func addInjectedButtons() {
+        let titleLabel = UILabel()
+        self.stackView.addArrangedSubview(titleLabel)
+        titleLabel.do {
+            $0.text = "size · style · color 주입"
+            $0.font = .b3sb13
+            $0.textColor = .g100
+        }
+        
+        let moaColor = ClickableUnitButtonColor(
+            normal: ClickableUnitButtonColorSet(background: .primary04, text: .secondary07, border: .secondary07),
+            disabled: ClickableUnitButtonColorSet(background: .primary04, text: .g50, border: .g30),
+            selected: ClickableUnitButtonColorSet(background: .secondary08, text: .secondary07, border: .secondary07)
+        )
+        let filledColor = ClickableUnitButtonColor(
+            normal: ClickableUnitButtonColorSet(background: .secondary07, text: .primary04),
+            disabled: ClickableUnitButtonColorSet(background: .g20, text: .g50)
+        )
+        let textColor = ClickableUnitButtonColor(
+            normal: ClickableUnitButtonColorSet(background: .clear, text: .secondary07),
+            disabled: ClickableUnitButtonColorSet(background: .clear, text: .g50)
+        )
+        
+        // 탭하면 선택 색으로 바뀐다
+        let selectableButton = ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: moaColor)
+        self.stackView.addArrangedSubview(selectableButton)
+        selectableButton.do {
+            $0.title = "선택"
+            $0.addTarget(self, action: #selector(injectedSelectableButtonPressed(_:)), for: .touchUpInside)
+        }
+        
+        let disabledButton = ClickableUnitButtonComponent(size: .small, style: .outlineRound, color: moaColor)
+        self.stackView.addArrangedSubview(disabledButton)
+        disabledButton.do {
+            $0.title = "비활성"
+            $0.isEnabled = false
+        }
+        
+        let filledButton = ClickableUnitButtonComponent(size: .medium, style: .filled, color: filledColor)
+        self.stackView.addArrangedSubview(filledButton)
+        filledButton.title = "filled medium"
+        
+        let textButton = ClickableUnitButtonComponent(size: .semiMedium, style: .textRound, color: textColor)
+        self.stackView.addArrangedSubview(textButton)
+        textButton.title = "textRound semiMedium"
+        
+        // 폰트·여백·모서리를 기본값에서 바꾼 예시
+        let overriddenButton = ClickableUnitButtonComponent(size: .small, style: .outline, color: moaColor)
+        self.stackView.addArrangedSubview(overriddenButton)
+        overriddenButton.do {
+            $0.title = "값 변경"
+            $0.titleFont = .b2sb14
+            $0.heightPadding = 12.0
+            $0.widthPadding = ClickableUnitButtonWidthPadding(normal: 24.0, withImage: 20.0)
+            $0.cornerRadius = 12.0
+        }
+        
+        // 탭하면 생성 뒤에 색을 바꾼다
+        let recolorButton = ClickableUnitButtonComponent(size: .medium, style: .filledRound, color: filledColor)
+        self.stackView.addArrangedSubview(recolorButton)
+        recolorButton.do {
+            $0.title = "색 변경"
+            $0.addTarget(self, action: #selector(injectedRecolorButtonPressed(_:)), for: .touchUpInside)
+        }
+    }
+    
+    @objc func injectedSelectableButtonPressed(_ sender: ClickableUnitButtonComponent) {
+        sender.isSelected.toggle()
+        sender.title = (sender.isSelected == true ? "해제" : "선택")
+    }
+    
+    @objc func injectedRecolorButtonPressed(_ sender: ClickableUnitButtonComponent) {
+        sender.isSelected.toggle()
+        let background: UIColor = (sender.isSelected == true ? .secondary08 : .secondary07)
+        let text: UIColor = (sender.isSelected == true ? .secondary07 : .primary04)
+        sender.color = ClickableUnitButtonColor(
+            normal: ClickableUnitButtonColorSet(background: background, text: text),
+            disabled: ClickableUnitButtonColorSet(background: .g20, text: .g50)
+        )
     }
     
     @objc func btnTextMediumPrimary02Pressed(_ sender: ClickableUnitButtonComponent) {

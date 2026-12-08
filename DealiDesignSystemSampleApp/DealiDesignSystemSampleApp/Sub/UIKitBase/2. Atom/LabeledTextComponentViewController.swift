@@ -126,28 +126,69 @@ final class LabeledTextComponentViewController: UIViewController {
             var c01Model = model
             var c02Model = model
             
-            let tag01 = DealiTag()
+            let tagType: DealiTag.EType
+            if index % 3 == 0 {
+                tagType = .tagFilledSmall01
+            } else if index % 3 == 1 {
+                tagType = .tagOutlineSmall02
+            } else {
+                tagType = .tagOutlineSmall04
+            }
+            
+            let tag01 = DealiTag(type: tagType)
             tag01.text = "태그\(index)"
             c01Model.labeledCustomView = tag01
             
-            let tag02 = DealiTag()
+            let tag02 = DealiTag(type: tagType)
             tag02.text = "태그\(index)"
             c02Model.labeledCustomView = tag02
-            if index % 3 == 0 {
-                tag01.type = .tagFilledSmall01
-                tag02.type = .tagFilledSmall01
-            } else if index % 3 == 1 {
-                tag01.type = .tagOutlineSmall02
-                tag02.type = .tagOutlineSmall02
-            } else {
-                tag01.type = .tagOutlineSmall04
-                tag02.type = .tagOutlineSmall04
-            }
             
             customLabeledText01ModelArray.append(c01Model)
             customLabeledText02ModelArray.append(c02Model)
         }
         
+        
+        // 스타일·색을 밖에서 넣어 만드는 예시
+        let injectedStackView = UIStackView()
+        contentStackView.addArrangedSubview(injectedStackView)
+        injectedStackView.then {
+            $0.axis = .vertical
+            $0.spacing = 8.0
+        }.snp.makeConstraints {
+            $0.left.right.equalToSuperview()
+        }
+        
+        let injectedTitleLabel = UILabel()
+        injectedStackView.addArrangedSubview(injectedTitleLabel)
+        injectedTitleLabel.do {
+            $0.text = "style · color 주입"
+            $0.font = .b3sb13
+        }
+        
+        let injectedBulletView = DealiLabeledTextView(style: .bullet, color: .secondary07, model: DealiLabeledTextModel(message: "bullet 스타일에 secondary07 색을 넣은 항목"))
+        injectedStackView.addArrangedSubview(injectedBulletView)
+        
+        let injectedNumberView = DealiLabeledTextView(style: .number, color: .secondary07, model: DealiLabeledTextModel(message: "number 스타일에 secondary07 색을 넣은 항목", number: 1))
+        injectedStackView.addArrangedSubview(injectedNumberView)
+        
+        let injectedIconView = DealiLabeledTextView(style: .icon, color: .secondary07, model: DealiLabeledTextModel(message: "icon 스타일에 secondary07 색을 넣은 항목", iconName: "ic_info"))
+        injectedStackView.addArrangedSubview(injectedIconView)
+        
+        // 생성 뒤에 색·폰트·간격을 바꾼 예시
+        let overriddenView = DealiLabeledTextView(style: .bullet, color: .g80, model: DealiLabeledTextModel(message: "생성 뒤에 색·폰트·간격을 바꾼 항목"))
+        injectedStackView.addArrangedSubview(overriddenView)
+        overriddenView.do {
+            $0.color = .secondary07
+            $0.font = .b2sb14
+            $0.itemSpacing = 12.0
+        }
+        
+        let injectedGroupTitle = DealiLabeledTextTitle(text: "그룹에 색 주입 (타이틀도 생성할 때 주입)", imageName: "ic_info", color: .secondary07, font: .b2sb14)
+        let injectedGroupView = DealiLabeledTextGroupView(style: .bullet, color: .secondary07, title: injectedGroupTitle)
+        injectedStackView.addArrangedSubview(injectedGroupView)
+        injectedGroupView.do {
+            $0.configure(modelArray: [DealiLabeledTextModel(message: "그룹 첫째 항목"), DealiLabeledTextModel(message: "그룹 둘째 항목")])
+        }
         
         let bulletLabeledTextItemView_01_title = DealiLabeledText.labeledTextBullet01()
         contentStackView.addArrangedSubview(bulletLabeledTextItemView_01_title)
